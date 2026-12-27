@@ -113,11 +113,23 @@ fn load(p: &Path) -> Res<Scene> {
     if bytes.len() > 65536 {
         return Err(invalid("file"));
     }
-    let v: Value = serde_json::from_slice(&bytes).map_err(|_| invalid("file"))?;
-    if v.get("version").is_none() {
-        return Err(invalid("version"));
+    #[derive(Deserialize)]
+    struct Header {
+        version: u32,
     }
-    if v["version"] != 1 {
+    // Serde also accepts positional arrays for structs. Projects require an object.
+    if bytes.iter().find(|b| !b.is_ascii_whitespace()) != Some(&b'{') {
+        return Err(invalid("file"));
+    }
+    // A JSON map would silently keep the last duplicate version.
+    let header: Header = serde_json::from_slice(&bytes).map_err(|e| {
+        if e.is_data() {
+            invalid("version")
+        } else {
+            invalid("file")
+        }
+    })?;
+    if header.version != 1 {
         return Err(err("unsupported_version", "version"));
     }
     let s: Scene = serde_json::from_slice(&bytes).map_err(|_| invalid("file"))?;

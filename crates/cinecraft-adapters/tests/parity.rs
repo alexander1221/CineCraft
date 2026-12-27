@@ -122,3 +122,60 @@ fn roundtrip_and_protocol_parity() {
         fs::remove_dir_all(dir).unwrap();
     }
 }
+
+#[test]
+fn rejected_projects_leave_session_empty() {
+    const GOOD: &str = r#"{"version":1,"camera":{"id":"a","position_m":[0,0,0],"sensor_mm":[36,20.25],"focal_mm":24},"cube":{"id":"b","center_m":[0,0,-2.5],"side_m":1}}"#;
+    for mcp in [false, true] {
+        let dir = std::env::temp_dir().join(format!("Сцена {} {mcp}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let file = json!({"file":"ok.cinecraft"});
+        let padded = GOOD.to_owned() + &" ".repeat(65536 - GOOD.len());
+        fs::write(dir.join("ok.cinecraft"), &padded).unwrap();
+        let mut steps = Vec::new();
+        let mut expected = Vec::new();
+        for (i, (data, code)) in [
+            (
+                GOOD.replace("version\":1", "version\":2"),
+                "unsupported_version",
+            ),
+            (GOOD[..GOOD.len() - 1].to_owned(), "validation"),
+            (format!("{padded} "), "validation"),
+            (
+                GOOD.replace("version\":1", "version\":1,\"version\":2"),
+                "validation",
+            ),
+            (GOOD.replace("version\":1", "version\":\"1\""), "validation"),
+            (GOOD.replace("side_m", "extra"), "validation"),
+            ("[2]".to_owned(), "validation"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let name = format!("{i}.cinecraft");
+            fs::write(dir.join(&name), data).unwrap();
+            steps.push(("open", json!({"file":name})));
+            steps.push(("inspect", json!({})));
+            expected.extend([code, "state"]);
+        }
+        steps.extend([
+            ("open", file.clone()),
+            ("set_focal", json!({"focal_mm":36})),
+            ("save", file),
+            ("inspect", json!({})),
+        ]);
+        let rows = run(&dir, mcp, &steps, true);
+        assert_eq!(
+            fs::read_to_string(dir.join("ok.cinecraft")).unwrap(),
+            padded
+        );
+        fs::remove_dir_all(&dir).unwrap();
+        for (row, code) in rows.iter().zip(&expected) {
+            assert_eq!(row["error"]["code"], *code, "{row}");
+        }
+        let tail = &rows[expected.len()..];
+        assert_eq!(tail[0]["result"]["camera"]["focal_mm"], 24.);
+        assert_eq!(tail[2]["error"]["code"], "conflict");
+        assert_eq!(tail[3]["result"]["scene"]["camera"]["focal_mm"], 36.);
+    }
+}
