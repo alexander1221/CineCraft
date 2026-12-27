@@ -12,7 +12,7 @@
 
 ## 3. US1 • первый кадр • FR-001–003
 - [x] T006 [P] [US1] Проверить угол, смещённый центр и погрешность atan в crates/cinecraft-core/tests/control_scene.rs.
-- [ ] T007 [P] [US1] Проверить CLI create, inspect и render, независимое декодирование и маску в crates/cinecraft-adapters/tests/first_frame.rs.
+- [x] T007 [P] [US1] Проверить CLI create, inspect и render, независимое декодирование и маску в tools/acceptance.py.
 - [x] T008 [US1] Реализовать проекцию и мутационную проверку множителя 2 в crates/cinecraft-core/src/lib.rs.
 - [x] T009 [US1] Реализовать пересечение лучей с кубом в crates/cinecraft-core/src/lib.rs.
 - [x] T010 [US1] Подключить PNG и безопасную запись нового файла в crates/cinecraft-app/src/lib.rs.
@@ -32,8 +32,8 @@
 
 ## 7. Сквозная проверка
 - [x] T018 [P] Добавить проверку чистой сборки и применимые проверки Rust в .github/workflows/ci.yml.
-- [ ] T019 [P] Описать команды и ограничения в README.md. Проверить примеры specs/001-scene-roundtrip/quickstart.md.
-- [ ] T020 Собрать результаты SC-001–006, проверки путей с кириллицей, мутаций, сборки и независимой приёмки в specs/001-scene-roundtrip/verification.md.
+- [ ] T019 [P] Описать команды и ограничения в README.md. Проверить примеры specs/001-scene-roundtrip/quickstart.md. Сценарий Linux проверен, остаётся запуск PowerShell.
+- [x] T020 Собрать результаты SC-001–006, проверки путей с кириллицей, мутаций, сборки и независимой приёмки в specs/001-scene-roundtrip/verification.md.
 
 ## Зависимости и остановки
 Фазы 1 → 2 → US1 → US2 → US3 → US4 → приёмка. После US1 доступен первый демонстрационный кадр. Примеры независимых пар задач — T003 и T004, T006 и T007, T018 и T019. Версия требует прохождения всех четырёх историй.

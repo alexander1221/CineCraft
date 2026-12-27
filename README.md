@@ -33,3 +33,7 @@ Start `target/debug/cinecraft-cli --root <existing-directory>` with one JSON obj
 Restart the process and send `{"op":"open","args":{"file":"take.cinecraft"}}`. The output is a binary mask of a cube viewed along its axis. The first frame is intentionally a white square on black. This prototype only supports the reference scene and focal-length changes.
 
 The MCP stdio entry point is `target/debug/cinecraft-mcp --root <existing-directory>` (protocol 2025-03-26). See [commands](specs/001-scene-roundtrip/contracts/commands.md) and [verification](specs/001-scene-roundtrip/verification.md).
+
+### Independent offline acceptance (Linux)
+
+Follow the [acceptance instructions](specs/001-scene-roundtrip/quickstart.md) to run `tools/acceptance.py`. The test uses Python, the MCP SDK, Pillow and libseccomp. These dependencies are only needed for acceptance. The script blocks network socket creation for itself and its children and saves logs and images under `target/acceptance-*`.
