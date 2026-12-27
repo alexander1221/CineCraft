@@ -1,13 +1,13 @@
 # Откуда продолжить
-Указатель по состоянию на 27 декабря 2026 года. В GitHub проверяй фактическое состояние перед началом работы.
+Указатель по состоянию на 28 декабря 2026 года. В GitHub проверяй фактическое состояние перед началом работы.
 
 - [Milestone v0.1](https://github.com/alexander1221/CineCraft/milestone/1) и [сводная задача #3](https://github.com/alexander1221/CineCraft/issues/3) ведут ход работ. [Roadmap](../ROADMAP.md) определяет объём.
 - В main через [PR #7](https://github.com/alexander1221/CineCraft/pull/7) принят первый CPU-прототип. [CI](https://github.com/alexander1221/CineCraft/actions/runs/52161749076) прошёл на трёх ОС для коммита 272b3169. Это результат конкретного запуска.
 - [SPEC-001](../specs/001-scene-roundtrip/spec.md) · [задачи](../specs/001-scene-roundtrip/tasks.md) · [проверки](../specs/001-scene-roundtrip/verification.md) · [сценарий запуска](../specs/001-scene-roundtrip/quickstart.md).
-- [#8](https://github.com/alexander1221/CineCraft/issues/8) — правила работы между сессиями. Если PR ещё открыт, проверь замечания и CI.
+- Правила продолжения приняты в [PR #9](https://github.com/alexander1221/CineCraft/pull/9). [CI main](https://github.com/alexander1221/CineCraft/actions/runs/52172233298) прошёл на трёх ОС.
 
 ## Ближайшая работа по коду
-1. [#5](https://github.com/alexander1221/CineCraft/issues/5) — сначала добавить тесты неизвестной версии и обрыва файла. После отказа открыть исправный файл в той же сессии. Сверить [контракт](../specs/001-scene-roundtrip/contracts/project.md) с crates/cinecraft-app/src/lib.rs. Затем проверить численные границы и мутацию формулы по [ADR-0001](adr/0001-coordinates.md).
+1. [#5](https://github.com/alexander1221/CineCraft/issues/5) — локальные проверки прошли. Сверить CI ветки work/5-project-boundaries на трёх ОС и замечания ревью перед слиянием.
 2. [#6](https://github.com/alexander1221/CineCraft/issues/6) — независимый клиент MCP и проверка без сети. Сравнить с CLI в отдельных каталогах. Флаг Cargo --offline не отключает сеть приложения.
 
 ## Что пока не заявляем

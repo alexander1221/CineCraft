@@ -49,3 +49,12 @@ fn invalid_inputs_are_rejected() {
         assert!(project(18., [0., 0., z]).is_err());
     }
 }
+
+#[test]
+fn atan_one_satisfies_adr_0001() {
+    // Exact π/4 lies strictly between these adjacent binary64 numbers.
+    // Only these two values are within one ULP of the real number.
+    let bits = std::hint::black_box(1.0_f64).atan().to_bits();
+    assert!((0x3fe9_21fb_5444_2d18..=0x3fe9_21fb_5444_2d19).contains(&bits));
+    assert_eq!(std::f64::consts::PI.to_bits(), 0x4009_21fb_5444_2d18);
+}
