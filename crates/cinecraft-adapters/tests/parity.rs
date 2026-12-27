@@ -179,3 +179,43 @@ fn rejected_projects_leave_session_empty() {
         assert_eq!(tail[3]["result"]["scene"]["camera"]["focal_mm"], 36.);
     }
 }
+
+#[test]
+fn open_and_save_canonicalize_signed_zero() {
+    let source = json!({
+        "version":1,
+        "camera":{"id":"a","position_m":[-0.0,0.0,-0.0],"sensor_mm":[36,20.25],"focal_mm":18},
+        "cube":{"id":"b","center_m":[-0.0,-0.0,-2.5],"side_m":1}
+    });
+    for mcp in [false, true] {
+        let dir = std::env::temp_dir().join(format!("zero-{}-{mcp}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        fs::write(dir.join("in.cinecraft"), source.to_string()).unwrap();
+        let rows = run(
+            &dir,
+            mcp,
+            &[
+                ("open", json!({"file":"in.cinecraft"})),
+                ("save", json!({"file":"out.cinecraft"})),
+            ],
+            false,
+        );
+        let saved: Value =
+            serde_json::from_slice(&fs::read(dir.join("out.cinecraft")).unwrap()).unwrap();
+        fs::remove_dir_all(dir).unwrap();
+        for scene in [&rows[0]["result"], &saved] {
+            let position = &scene["camera"]["position_m"];
+            let center = &scene["cube"]["center_m"];
+            for coordinate in [
+                &position[0],
+                &position[1],
+                &position[2],
+                &center[0],
+                &center[1],
+            ] {
+                assert_eq!(coordinate.as_f64().unwrap().to_bits(), 0);
+            }
+            assert_eq!(center[2], -2.5);
+        }
+    }
+}
