@@ -31,6 +31,7 @@
 - [x] T017 [US4] Реализовать stdio MCP и шесть инструментов в crates/cinecraft-adapters/src/bin/cinecraft-mcp.rs. Прогнать US1–US3 через клиент.
 
 ## 7. Сквозная проверка
+По #4 для T018 проверять Linux и Windows автоматически, macOS при приёмке milestone.
 - [x] T018 [P] Добавить проверку чистой сборки и применимые проверки Rust в .github/workflows/ci.yml.
 - [ ] T019 [P] Описать команды и ограничения в README.md. Проверить примеры specs/001-scene-roundtrip/quickstart.md. Сценарий Linux проверен, остаётся запуск PowerShell.
 - [x] T020 Собрать результаты SC-001–006, проверки путей с кириллицей, мутаций, сборки и независимой приёмки в specs/001-scene-roundtrip/verification.md.
