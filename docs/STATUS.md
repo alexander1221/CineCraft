@@ -10,7 +10,7 @@
 
 ## Ближайшая работа
 - В main через [PR #11](https://github.com/alexander1221/CineCraft/pull/11) принят независимый сценарий CLI и MCP. На 0d73713 прошли [три ОС](https://github.com/alexander1221/CineCraft/actions/runs/52186485055) и локальная приёмка Linux с seccomp. После изменений кода повторить приёмку на итоговом SHA.
-- [#13 · T001](https://github.com/alexander1221/CineCraft/issues/13) — проверить [сверку ADR](../specs/001-scene-roundtrip/verification.md#t001) и нормализацию нуля. ADR-0001–0004 предложены, ADR-0005 согласован. Статус решений обновлять по факту согласования.
+- [#13 · T001](https://github.com/alexander1221/CineCraft/issues/13) — проверить [сверку ADR](../specs/001-scene-roundtrip/verification.md#t001) и нормализацию нуля. [ADR-0001](adr/0001-coordinates.md) и ADR-0005 согласованы. На обсуждении ADR-0002–0004. Статус решений обновлять по факту согласования.
 - T004 — вынести модель сцены и ошибки предметной области в core. Сохранить JSON и файловые операции в app. T019 — проверить PowerShell из quickstart.md.
 
 ## Границы проверки
