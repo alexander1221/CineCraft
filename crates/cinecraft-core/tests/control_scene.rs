@@ -58,3 +58,15 @@ fn atan_one_satisfies_adr_0001() {
     assert!((0x3fe9_21fb_5444_2d18..=0x3fe9_21fb_5444_2d19).contains(&bits));
     assert_eq!(std::f64::consts::PI.to_bits(), 0x4009_21fb_5444_2d18);
 }
+
+#[test]
+fn visible_side_extends_beyond_front_face() {
+    // SPEC-001 mathematics.md, T009: the far left edge projects to 373⅓,
+    // the near left edge to 400. A front-face-only renderer misses 27 pixels.
+    let frame = render(18., [1., 0., -2.5]).unwrap();
+    let row = &frame[179 * 640 * 3..180 * 640 * 3];
+    for (x, &rgb) in row.as_chunks::<3>().0.iter().enumerate() {
+        let expected = if (373..560).contains(&x) { 255 } else { 0 };
+        assert_eq!(rgb, [expected; 3], "column {x}");
+    }
+}

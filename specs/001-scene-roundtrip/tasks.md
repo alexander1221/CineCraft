@@ -2,19 +2,19 @@
 Сверено 28.12.2026 по [#13](https://github.com/alexander1221/CineCraft/issues/13). Открытые пункты могут быть частично реализованы. См. [результаты](verification.md) и [следующий шаг](../../docs/STATUS.md). [P] означает разные файлы и возможность параллельной работы после выполнения зависимостей фазы. Сначала написать тесты и увидеть ожидаемый отказ, затем реализовать поведение.
 
 ## 1. Подготовка
-- [x] T001 Зафиксировать решения из docs/adr/ и сверить SPEC-001 с критериями приёмки. [Сверка и статус предложений](verification.md#t001). ADR-0001 согласован 28 декабря. На ревью остаются ADR-0002–0004.
+- [x] T001 Зафиксировать решения из docs/adr/ и сверить SPEC-001 с критериями приёмки. [Сверка и статус предложений](verification.md#t001). ADR-0001 и ADR-0002 согласованы 28 декабря. На ревью остаются ADR-0003 и ADR-0004.
 - [x] T002 Проверить зависимости, создать Cargo.toml и три пакета crates/ по ADR-0003, сгенерировать Cargo.lock через Cargo.
 
 ## 2. Основание
 - [x] T003 [P] Подготовить независимые прямоугольные маски и ожидаемые состояния в crates/cinecraft-core/tests/control_scene.rs.
-- [ ] T004 [P] Задать типы сцены и ошибки в crates/cinecraft-core/src/scene.rs.
+- [ ] T004 [P] Задать типы сцены и ошибки в crates/cinecraft-core/src/scene.rs. Передавать в проекцию и рендер параметры камеры, сенсора и геометрии куба из предметной модели сцены. Проверить согласованность inspect и render.
 - [x] T005 Описать состояния сессии и границы команд в crates/cinecraft-app/src/lib.rs.
 
 ## 3. US1 • первый кадр • FR-001–003
 - [x] T006 [P] [US1] Проверить угол, смещённый центр и погрешность atan в crates/cinecraft-core/tests/control_scene.rs.
 - [x] T007 [P] [US1] Проверить CLI create, inspect и render, независимое декодирование и маску в tools/acceptance.py.
 - [x] T008 [US1] Реализовать проекцию и мутационную проверку множителя 2 в crates/cinecraft-core/src/lib.rs.
-- [x] T009 [US1] Реализовать пересечение лучей с кубом в crates/cinecraft-core/src/lib.rs.
+- [x] T009 [US1] Реализовать пересечение лучей с кубом в crates/cinecraft-core/src/lib.rs. Проверить видимую боковую грань в control_scene.rs ([#15](https://github.com/alexander1221/CineCraft/issues/15)).
 - [x] T010 [US1] Подключить PNG и безопасную запись нового файла в crates/cinecraft-app/src/lib.rs.
 - [x] T011 [US1] Реализовать команды первой истории в crates/cinecraft-app/src/lib.rs и crates/cinecraft-adapters/src/bin/cinecraft-cli.rs. Проверить один кадр без сохранения проекта.
 
