@@ -1,13 +1,25 @@
 name: CineCraft CI
 on:
   push:
-    branches: [main, 'work/**']
+    branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      milestone:
+        description: Приёмка milestone на Linux, Windows и macOS
+        type: boolean
+        default: false
   workflow_call:
 
 permissions:
   contents: read
+
+# Only supersede automatic runs for the same PR or main.
+concurrency:
+  group: >-
+    cinecraft-ci-${{ github.event_name }}-${{
+    github.event.pull_request.number || (github.event_name == 'push' && github.ref) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 
 jobs:
   verify:
@@ -17,7 +29,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: >-
+          ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.milestone
+          && '["ubuntu-latest", "windows-latest", "macos-latest"]'
+          || '["ubuntu-latest", "windows-latest"]') }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:

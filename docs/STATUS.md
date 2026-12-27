@@ -6,9 +6,12 @@
 - [SPEC-001](../specs/001-scene-roundtrip/spec.md) · [задачи](../specs/001-scene-roundtrip/tasks.md) · [проверки](../specs/001-scene-roundtrip/verification.md) · [сценарий запуска](../specs/001-scene-roundtrip/quickstart.md).
 - Правила продолжения приняты в [PR #9](https://github.com/alexander1221/CineCraft/pull/9). [CI main](https://github.com/alexander1221/CineCraft/actions/runs/52172233298) прошёл на трёх ОС.
 
+## Приёмка milestone
+[CI](../.github/workflows/ci.yml) проверяет Linux и Windows в PR и после обновления main. Для приёмки запусти `gh workflow run ci.yml --ref main -f milestone=true` на согласованном кандидате. Сверь SHA, результаты всех трёх ОС и приложи ссылку к сводной задаче до закрытия milestone. Обычный ручной запуск пропускает macOS.
+
 ## Ближайшая работа по коду
 1. [#5](https://github.com/alexander1221/CineCraft/issues/5) — локальные проверки прошли. Сверить CI ветки work/5-project-boundaries на трёх ОС и замечания ревью перед слиянием.
 2. [#6](https://github.com/alexander1221/CineCraft/issues/6) — независимый клиент MCP и проверка без сети. Сравнить с CLI в отдельных каталогах. Флаг Cargo --offline не отключает сеть приложения.
 
 ## Что пока не заявляем
-Полная приёмка, выпуск, поддержка GPU и GUI впереди. Утверждение конституции ожидается. Не считать защиту ветки и обязательность CI включёнными без проверки настроек. При переходе на следующую версию заменить этот указатель, сохранив историю в Git.
+Полная приёмка, выпуск, поддержка GPU и GUI впереди. Утверждение конституции ожидается. 28 декабря 2026 года в правилах main проверены обязательные статусы Linux и Windows. При переходе на следующую версию заменить этот указатель, сохранив историю в Git.
