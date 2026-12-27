@@ -1,5 +1,7 @@
 # CineCraft
 
+[Start here](AGENTS.md) ? [Current work](docs/STATUS.md) ? [Milestone](https://github.com/alexander1221/CineCraft/milestone/1)
+
 A local-first cinematic previsualization and shot planning toolkit for filmmakers, built from scratch in Rust.
 
 ## Project status
