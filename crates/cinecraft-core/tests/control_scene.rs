@@ -1,0 +1,51 @@
+use cinecraft_core::{fov_deg, project, render};
+
+#[test]
+fn analytic_masks() {
+    // Similar triangles give a 160 px square at depth 2 m.
+    for (center, left, top) in [([0., 0., -2.5], 240, 100), ([0.25, 0.125, -2.5], 280, 80)] {
+        let frame = render(18., center).unwrap();
+        assert_eq!(frame.len(), 640 * 360 * 3);
+        for (index, &rgb) in frame.as_chunks::<3>().0.iter().enumerate() {
+            let (x, y) = (index % 640, index / 640);
+            let inside = (left..left + 160).contains(&x) && (top..top + 160).contains(&y);
+            assert_eq!(rgb, [if inside { 255 } else { 0 }; 3], "pixel ({x}, {y})");
+        }
+    }
+}
+
+#[test]
+fn optical_axis_and_shifted_points() {
+    for (point, expected) in [
+        ([0., 0., -2.5], [320., 180.]),
+        ([0.25, 0.125, -2.5], [352., 164.]),
+        ([0.25, 0.125, -2.], [360., 160.]),
+        ([-0.5, 0.5, -2.], [240., 100.]),
+        ([0.5, -0.5, -2.], [400., 260.]),
+    ] {
+        assert_eq!(project(18., point), Ok(expected));
+    }
+    assert_eq!(project(36., [0.25, 0.125, -2.]), Ok([400., 140.]));
+}
+
+#[test]
+fn full_horizontal_angle() {
+    assert!((fov_deg(18.).unwrap() - 90.).abs() <= 6e-14);
+    assert!(fov_deg(36.).unwrap() < 90.);
+}
+
+#[test]
+fn invalid_inputs_are_rejected() {
+    for f in [0., -0., -1., f64::NAN, f64::INFINITY] {
+        assert!(fov_deg(f).is_err());
+        assert!(project(f, [0., 0., -2.5]).is_err());
+        assert!(render(f, [0., 0., -2.5]).is_err());
+    }
+    for point in [[0., f64::NAN, -2.], [f64::INFINITY, 0., -2.]] {
+        assert!(project(18., point).is_err());
+        assert!(render(18., point).is_err());
+    }
+    for z in [0., -0., 1.] {
+        assert!(project(18., [0., 0., z]).is_err());
+    }
+}

@@ -1,0 +1,13 @@
+[package]
+name = "cinecraft-app"
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cinecraft-core = { path = "../cinecraft-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+png = "0.18"

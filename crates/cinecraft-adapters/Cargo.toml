@@ -1,0 +1,11 @@
+[package]
+name = "cinecraft-adapters"
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cinecraft-app = { path = "../cinecraft-app" }
+serde_json = "1"
