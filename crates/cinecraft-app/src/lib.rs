@@ -132,7 +132,7 @@ fn load(p: &Path) -> Res<Scene> {
     if header.version != 1 {
         return Err(err("unsupported_version", "version"));
     }
-    let s: Scene = serde_json::from_slice(&bytes).map_err(|_| invalid("file"))?;
+    let mut s: Scene = serde_json::from_slice(&bytes).map_err(|_| invalid("file"))?;
     let c = &s.camera;
     let b = &s.cube;
     if c.id.trim().is_empty()
@@ -146,6 +146,10 @@ fn load(p: &Path) -> Res<Scene> {
         return Err(invalid("scene"));
     }
     focal(c.focal_mm)?;
+    // ADR-0001: equality accepts both signs of zero. Restore the exact
+    // canonical coordinates only after checking the fixed v1 pose.
+    s.camera.position_m = [0.; 3];
+    s.cube.center_m = CENTER;
     Ok(s)
 }
 // Publish a complete file without replacing an existing destination.

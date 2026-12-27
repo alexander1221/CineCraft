@@ -1,6 +1,6 @@
 # ADR-0002. Контрольный CPU-рендер пересечением луча с кубом
 
-**Статус** Предложено 2026-12-27 · [SPEC-001](../../specs/001-scene-roundtrip/spec.md) · FR-003, FR-004, FR-006 · Проверки NOT_RUN
+**Статус** Предложено 2026-12-27 · [SPEC-001](../../specs/001-scene-roundtrip/spec.md) · FR-003, FR-004, FR-006 · [Сверка T001](../../specs/001-scene-roundtrip/verification.md#t001)
 
 ## Контекст
 
