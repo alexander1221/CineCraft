@@ -10,6 +10,10 @@
 - Сетевая изоляция проверена на Linux. Установка на учебные ПК, утверждение конституции и выпуск требуют отдельных решений.
 - Обычный CI проверяет Linux и Windows. При приёмке этапа запусти `gh workflow run ci.yml --ref main -f milestone=true` на согласованном кандидате. Сверь SHA, результаты трёх ОС и приложи ссылку к сводной задаче.
 
-## Следующий этап
+## v0.2 Scene Core · проектирование
 
-После закрытия #3 и сверки PR с отчётом перейти к [v0.2 Scene Core](../ROADMAP.md#последующие-версии). Начать с подготовки спецификации для иерархии трансформаций, отмены правки и повторного открытия сцены. Учесть [вопросы ADR-0001](adr/0001-coordinates.md#вопросы-для-следующих-спецификаций) и [границы ADR-0004](adr/0004-commands.md). До создания задач проверить существующие Issues и milestones.
+[Этап #28](https://github.com/alexander1221/CineCraft/issues/28) · [milestone v0.2](https://github.com/alexander1221/CineCraft/milestone/2) · [проект #29](https://github.com/alexander1221/CineCraft/issues/29). PR #25 и #27 слиты, v0.1 закрыта. Ветка подготовки от 3601fd0.
+
+1. Прочитать [SPEC-002](../specs/002-scene-core/spec.md), [варианты](../specs/002-scene-core/research.md) и [лист согласования](../specs/002-scene-core/clarifications.md).
+2. ADR-0006–0009 предложены. Обсудить с владельцем объём, численные и ресурсные пределы, профиль запуска и историю. Отразить решения в документах. До явного согласования остановиться на T002, код не менять.
+3. [План](../specs/002-scene-core/plan.md) · [задачи](../specs/002-scene-core/tasks.md) · [математика](../specs/002-scene-core/mathematics.md) · [проверки](../specs/002-scene-core/verification.md).
