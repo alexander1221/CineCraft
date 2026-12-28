@@ -1,6 +1,6 @@
 # SPEC-002 · Scene Core
 
-**Проект для согласования, 28 декабря 2026 года.** [Этап #28](https://github.com/alexander1221/CineCraft/issues/28) · [Исследование #29](https://github.com/alexander1221/CineCraft/issues/29) · [ROADMAP](../../ROADMAP.md#последующие-версии) · [Альтернативы](research.md) · [Решения на согласование](clarifications.md)
+**Согласовано владельцем в редакции fda44d1, 28 декабря 2026 года.** [Этап #28](https://github.com/alexander1221/CineCraft/issues/28) · [Исследование #29](https://github.com/alexander1221/CineCraft/issues/29) · [ROADMAP](../../ROADMAP.md#последующие-версии) · [Альтернативы](research.md) · [Согласованные решения](clarifications.md)
 
 ## Цель и минимальная граница
 
@@ -36,4 +36,4 @@
 
 ## Связанные материалы
 
-[Модель и инварианты](data-model.md) · [Операции](contracts/commands.md) · [Файлы](contracts/project.md) · [План](plan.md) · [Задачи](tasks.md) · [Прогон](quickstart.md) · [Чек-лист](checklists/requirements.md). Все новые правила и пределы пока предложения. Начало реализации требует явного согласования.
+[Модель и инварианты](data-model.md) · [Операции](contracts/commands.md) · [Файлы](contracts/project.md) · [План](plan.md) · [Задачи](tasks.md) · [Прогон](quickstart.md) · [Чек-лист](checklists/requirements.md). Экспериментальные пределы разрешены для реализации и подлежат проверке до приёмки v0.2.
