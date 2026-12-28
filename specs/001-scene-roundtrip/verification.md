@@ -103,3 +103,12 @@ Linux x86_64, Rust 1.100.1, debug. Изменены документы и тес
 - PASS — локальное сравнение бинарников d71fd26 и новой сборки. В обе стороны через CLI и MCP выполнены открытие проекта 36 мм, inspect, отказ 0 мм, inspect, сохранение копии и рендер. Ответы, байты файлов проекта и PNG совпали. Pillow подтвердил ожидаемую маску.
 - PASS — cargo fmt --all -- --check, cargo check, cargo clippy (--all-targets -- -D warnings), cargo build, cargo test с --workspace --locked --offline для последних четырёх команд. Прошли 18 тестов. `cargo tree -p cinecraft-core --locked --offline` подтвердил отсутствие зависимостей. [Независимый прогон](quickstart.md) с seccomp прошёл SC-001–006, шесть масок совпали.
 - NOT_RUN — ручной PowerShell и повторная проверка итогового SHA на трёх ОС.
+
+## T019
+
+28 декабря 2026 · [#23](https://github.com/alexander1221/CineCraft/issues/23) · SPEC-001 FR-001–005. Linux x86_64, Rust 1.100.1, PowerShell 7.7.1. Код приложения из 8f241a2.
+
+- PASS — `cargo build --workspace --locked --offline`, затем `pwsh -NoProfile -File ./tools/quickstart.ps1`. В отдельных каталогах с пробелами и кириллицей выполнены US1, [README](../../README.md) и [quickstart](quickstart.md). Коды процессов 0, 0/0 и 1/0. При 0 мм получены validation и focal_mm. Снимки совпали после отказа и перезапуска, сохранились ID, 18 мм, 90° и центр (320, 180).
+- PASS — отдельно декодированы пять PNG в Pillow 13.0.0. Во всех кадрах RGB8 640 × 360 белые только столбцы 240–399 в строках 100–259. Расхождений нет.
+- PASS — actionlint 1.7.12 проверил .github/workflows/ci.yml. В Windows сценарий использует System.Drawing для проверки каждого пикселя. Результат этого шага относится к запуску CI для конкретного SHA.
+- PowerShell не отключает сеть. Независимую проверку CLI и MCP с seccomp выполняет tools/acceptance.py на Linux.
