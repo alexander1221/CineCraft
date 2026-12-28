@@ -1,4 +1,38 @@
-# SPEC-001 • локальный прогон 27 декабря 2026 года
+# SPEC-001 · Приёмка и журнал проверок
+
+## Foundation
+
+28 декабря 2026 года · [#3](https://github.com/alexander1221/CineCraft/issues/3) · [9b34e769cd9e4b4f0870f661ce9f437518919e63](https://github.com/alexander1221/CineCraft/commit/9b34e769cd9e4b4f0870f661ce9f437518919e63) после PR #24. Проверены T001–T020 и [чек-лист требований](checklists/requirements.md). Записи ниже этого раздела отражают предыдущие этапы.
+
+[CI main](https://github.com/alexander1221/CineCraft/actions/runs/52196826575) — PASS, Linux и Windows. [Приёмка milestone](https://github.com/alexander1221/CineCraft/actions/runs/52196932793) — Linux и Windows прошли. На момент подготовки отчёта macOS ожидала runner. Окончательный статус для этого SHA см. в [#3](https://github.com/alexander1221/CineCraft/issues/3).
+
+| Проверка | Ожидание | Получено |
+|---|---|---|
+| FR-001 / SC-001 | Камера и куб с разными ID | PASS · camera-1 и cube-1 в обоих интерфейсах |
+| FR-002 / SC-002 | Центр точно (320, 180), угол 90° ± 6 × 10⁻¹⁴° | PASS · (320, 180), 90°. В копии ядра удаление множителя 2 перед half_angle нарушило full_horizontal_angle, оригинал прошёл |
+| FR-003 / SC-003 | PNG RGB8 640 × 360, 25 600 белых пикселей | PASS · FFmpeg независимо проверил 6 кадров CLI/MCP и 5 PowerShell. Ноль расхождений по всем каналам каждого кадра |
+| FR-004 / SC-004 | Новый процесс восстанавливает параметры и ID | PASS · снимки совпали, повторный кадр прошёл проверку |
+| FR-005 / SC-005 | Отказ 0 мм без изменения сцены и файла | PASS · validation, focal_mm, остались 18 мм и исходные байты |
+| FR-006 / SC-006 | Одинаковые результаты и ошибки | PASS · журналы CLI и MCP SDK совпали |
+
+### Как проверяли
+
+Linux x86_64, Rust 1.100.1, debug. Извлечён git archive указанного SHA в пустой каталог без target. Использован кеш зависимостей с Cargo.lock. Все команды прошли, 18 тестов Rust успешны.
+
+~~~sh
+cargo fmt --all -- --check
+cargo check --workspace --locked --offline
+cargo clippy --workspace --all-targets --locked --offline -- -D warnings
+cargo build --workspace --locked --offline
+cargo test --workspace --locked --offline
+pwsh -NoProfile -File ./tools/quickstart.ps1
+~~~
+
+[Независимый прогон](quickstart.md) с mcp 1.30.0 и Pillow 13.0.0 прошёл под seccomp. Ядро отклонило создание сокетов IPv4 и IPv6 с EPERM. PowerShell 7.7.1 проверил US1, README и повторное открытие отдельно. FFmpeg 8.0.1 декодировал каждый PNG через `ffmpeg -v error -i FILE -f rawvideo -pix_fmt rgb24 -`. Проверены 691 200 байт на кадр по [аналитической маске](mathematics.md). SHA-256 всех 11 локальных PNG в этом запуске — `d8c6ddadc195e52cd7c1666e6642eee70c62dd053f7c56b8ece8ab25fc4890de`. Для приёмки сравниваются пиксели.
+
+Сетевая изоляция проверена только на Linux. Установка на учебные ПК, GUI, GPU, публикация релиза и утверждение конституции в этот прогон не входят.
+
+## Локальный прогон 27 декабря 2026 года
 
 Windows x64, Cargo 1.99.1, Rust 1.99.1. Использован локальный кеш зависимостей.
 
