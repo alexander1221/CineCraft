@@ -96,7 +96,8 @@ impl Server {
                 if !args.is_object() {
                     return Some(error(id, -32602, "Invalid tool arguments"));
                 }
-                let reply = self.session.execute(json!({"op":name,"args":args}));
+                let reply =
+                    cinecraft_adapters::execute(&mut self.session, json!({"op":name,"args":args}));
                 let failed = reply.get("error").is_some();
                 let body = if failed {
                     &reply["error"]

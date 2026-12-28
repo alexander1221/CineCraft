@@ -1,6 +1,6 @@
 use cinecraft_core::{fov_deg, project, render};
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+
 use std::{
     fs::{self, File},
     io::{Read, Write},
@@ -9,7 +9,7 @@ use std::{
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Scene {
+pub struct Scene {
     version: u32,
     camera: Camera,
     cube: Cube,
@@ -46,26 +46,25 @@ fn initial() -> Scene {
         },
     }
 }
-type Res<T> = Result<T, Value>;
-fn err(code: &str, field: &str) -> Value {
-    json!({"code":code,"field":field,"message":match (code,field){
- ("validation","focal_mm")=>"Expected a positive focal length in camera range",
- ("state",_)=>"Operation unavailable in current session",
- ("conflict",_)=>"File exists",("io",_)=>"File operation failed",
- ("unsupported_version",_)=>"Expected project version 1",_=>"Invalid or missing field"}})
+#[derive(Debug, PartialEq, Eq)]
+pub enum AppError {
+    Validation(&'static str),
+    State,
+    Conflict,
+    Io(&'static str),
+    UnsupportedVersion,
 }
-fn invalid(f: &str) -> Value {
-    err("validation", f)
+
+type Res<T> = Result<T, AppError>;
+fn invalid(field: &'static str) -> AppError {
+    AppError::Validation(field)
 }
-fn io(e: std::io::Error) -> Value {
-    err(
-        if e.kind() == std::io::ErrorKind::AlreadyExists {
-            "conflict"
-        } else {
-            "io"
-        },
-        "file",
-    )
+fn io(e: std::io::Error) -> AppError {
+    if e.kind() == std::io::ErrorKind::AlreadyExists {
+        AppError::Conflict
+    } else {
+        AppError::Io("file")
+    }
 }
 fn focal(f: f64) -> Res<f64> {
     let a = fov_deg(f).map_err(|_| invalid("focal_mm"))?;
@@ -130,7 +129,7 @@ fn load(p: &Path) -> Res<Scene> {
         }
     })?;
     if header.version != 1 {
-        return Err(err("unsupported_version", "version"));
+        return Err(AppError::UnsupportedVersion);
     }
     let mut s: Scene = serde_json::from_slice(&bytes).map_err(|_| invalid("file"))?;
     let c = &s.camera;
@@ -152,17 +151,67 @@ fn load(p: &Path) -> Res<Scene> {
     s.cube.center_m = CENTER;
     Ok(s)
 }
-// Publish a complete file without replacing an existing destination.
-fn publish(p: &Path, data: &[u8]) -> Res<()> {
+#[derive(Debug, PartialEq, Eq)]
+pub enum Publication {
+    Complete,
+    CleanupFailed,
+}
+
+// The hard link commits the file. Cleanup cannot undo that outcome.
+fn publish(p: &Path, data: &[u8]) -> Res<Publication> {
+    publish_with_cleanup(p, data, |file| fs::remove_file(file))
+}
+fn publish_with_cleanup(
+    p: &Path,
+    data: &[u8],
+    cleanup: impl FnOnce(&Path) -> std::io::Result<()>,
+) -> Res<Publication> {
     let temp = p.with_extension(format!("tmp-{}", std::process::id()));
     let mut f = File::create_new(&temp).map_err(io)?;
     let written = f.write_all(data).and_then(|_| f.sync_all());
     drop(f);
     let result = written.and_then(|_| fs::hard_link(&temp, p));
-    let cleanup = fs::remove_file(temp);
+    let cleanup = cleanup(&temp);
     result.map_err(io)?;
-    cleanup.map_err(io)
+    Ok(if cleanup.is_ok() {
+        Publication::Complete
+    } else {
+        Publication::CleanupFailed
+    })
 }
+pub enum Command {
+    Create,
+    Open(String),
+    SetFocal(f64),
+    Save(String),
+    Render(String),
+}
+
+pub enum Query {
+    Inspect,
+}
+
+pub struct Inspection<'a> {
+    pub scene: &'a Scene,
+    pub horizontal_fov_deg: f64,
+    pub center_px: [f64; 2],
+}
+
+pub enum CommandResult<'a> {
+    Scene(&'a Scene),
+    Saved {
+        file: String,
+        publication: Publication,
+    },
+    Rendered {
+        file: String,
+        width: u32,
+        height: u32,
+        publication: Publication,
+    },
+}
+
+/// One sequential document session. See docs/adr/0004-commands.md.
 pub struct Session {
     root: PathBuf,
     scene: Option<Scene>,
@@ -171,79 +220,93 @@ impl Session {
     pub fn new(root: PathBuf) -> Self {
         Self { root, scene: None }
     }
-    pub fn execute(&mut self, req: Value) -> Value {
-        match self.run(req) {
-            Ok(v) => json!({"result":v}),
-            Err(v) => json!({"error":v}),
+    pub fn has_document(&self) -> bool {
+        self.scene.is_some()
+    }
+
+    pub fn query(&self, query: Query) -> Res<Inspection<'_>> {
+        let scene = self.scene.as_ref().ok_or(AppError::State)?;
+        let f = scene.camera.focal_mm;
+        match query {
+            Query::Inspect => Ok(Inspection {
+                scene,
+                horizontal_fov_deg: focal(f)?,
+                center_px: project(f, CENTER).map_err(|_| invalid("focal_mm"))?,
+            }),
         }
     }
-    fn run(&mut self, r: Value) -> Res<Value> {
-        let op = r["op"].as_str().ok_or_else(|| invalid("op"))?;
-        let args = r["args"].as_object().ok_or_else(|| invalid("args"))?;
-        let n = match op {
-            "create" | "inspect" => 0,
-            "set_focal" | "open" | "render" | "save" => 1,
-            _ => return Err(invalid("op")),
-        };
-        if args.len() != n || r.as_object().is_none_or(|m| m.len() != 2) {
-            return Err(invalid("args"));
-        }
-        let file = || {
-            args.get("file")
-                .and_then(Value::as_str)
-                .ok_or_else(|| invalid("file"))
-        };
-        if matches!(op, "create" | "open") {
-            if self.scene.is_some() {
-                return Err(err("state", "op"));
+
+    pub fn execute(&mut self, command: Command) -> Res<CommandResult<'_>> {
+        match command {
+            Command::Create | Command::Open(_) if self.scene.is_some() => Err(AppError::State),
+            Command::Create => Ok(CommandResult::Scene(self.scene.insert(initial()))),
+            Command::Open(file) => {
+                let candidate = load(&path(&self.root, &file, ".cinecraft")?)?;
+                Ok(CommandResult::Scene(self.scene.insert(candidate)))
             }
-            let s = if op == "create" {
-                initial()
-            } else {
-                load(&path(&self.root, file()?, ".cinecraft")?)?
-            };
-            self.scene = Some(s);
-            return Ok(json!(self.scene));
-        }
-        let s = self.scene.as_mut().ok_or_else(|| err("state", "op"))?;
-        let f = s.camera.focal_mm;
-        match op {
-            "inspect" => Ok(
-                json!({"scene":s,"horizontal_fov_deg":focal(f)?,"center_px":project(f,CENTER).map_err(|_|invalid("focal_mm"))?}),
-            ),
-            "set_focal" => {
-                let v = r["args"]["focal_mm"]
-                    .as_f64()
-                    .ok_or_else(|| invalid("focal_mm"))?;
-                focal(v)?;
-                s.camera.focal_mm = v;
-                Ok(json!(s))
+            Command::SetFocal(value) => {
+                let s = self.scene.as_mut().ok_or(AppError::State)?;
+                focal(value)?;
+                s.camera.focal_mm = value;
+                Ok(CommandResult::Scene(s))
             }
-            "save" => {
-                let name = file()?;
-                publish(
-                    &path(&self.root, name, ".cinecraft")?,
-                    &serde_json::to_vec(s).map_err(|_| invalid("scene"))?,
-                )?;
-                Ok(json!({"file":name}))
+            Command::Save(file) => {
+                let s = self.scene.as_ref().ok_or(AppError::State)?;
+                let dest = path(&self.root, &file, ".cinecraft")?;
+                let data = serde_json::to_vec(s).map_err(|_| invalid("scene"))?;
+                let publication = publish(&dest, &data)?;
+                Ok(CommandResult::Saved { file, publication })
             }
-            "render" => {
-                let name = file()?;
-                let p = path(&self.root, name, ".png")?;
-                let rgb = render(f, CENTER).map_err(|_| invalid("focal_mm"))?;
+            Command::Render(file) => {
+                let s = self.scene.as_ref().ok_or(AppError::State)?;
+                let p = path(&self.root, &file, ".png")?;
+                let rgb = render(s.camera.focal_mm, CENTER).map_err(|_| invalid("focal_mm"))?;
                 let mut data = Vec::new();
                 {
                     let mut enc = png::Encoder::new(&mut data, 640, 360);
                     enc.set_color(png::ColorType::Rgb);
                     enc.set_depth(png::BitDepth::Eight);
-                    let mut w = enc.write_header().map_err(|_| err("io", "png"))?;
-                    w.write_image_data(&rgb).map_err(|_| err("io", "png"))?;
-                    w.finish().map_err(|_| err("io", "png"))?;
+                    let mut w = enc.write_header().map_err(|_| AppError::Io("png"))?;
+                    w.write_image_data(&rgb).map_err(|_| AppError::Io("png"))?;
+                    w.finish().map_err(|_| AppError::Io("png"))?;
                 }
-                publish(&p, &data)?;
-                Ok(json!({"file":name,"width":640,"height":360}))
+                let publication = publish(&p, &data)?;
+                Ok(CommandResult::Rendered {
+                    file,
+                    width: 640,
+                    height: 360,
+                    publication,
+                })
             }
-            _ => Err(invalid("op")),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cleanup_failure_preserves_publication_outcome() {
+        let root = std::env::temp_dir().join(format!(
+            "cc-cleanup-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir(&root).unwrap();
+        let file = root.join("take.cinecraft");
+        let deny = |_: &Path| Err(std::io::ErrorKind::PermissionDenied.into());
+        let published = publish_with_cleanup(&file, b"first", deny);
+        assert_eq!(fs::read(&file).unwrap(), b"first");
+        let temp = file.with_extension(format!("tmp-{}", std::process::id()));
+        fs::remove_file(temp).unwrap();
+        let conflict = publish_with_cleanup(&file, b"second", deny);
+        assert_eq!(fs::read(&file).unwrap(), b"first");
+        fs::remove_dir_all(root).unwrap();
+        assert_eq!(published, Ok(Publication::CleanupFailed));
+        assert_eq!(conflict, Err(AppError::Conflict));
     }
 }
