@@ -6,7 +6,7 @@ A local-first cinematic previsualization and shot planning toolkit for filmmaker
 
 ## Project status
 
-The experimental prototype can create a scene, position a camera, render a frame and save the project locally.
+The experimental prototype can create the reference scene, change camera focal length, render a frame and save the project locally.
 
 ## Project documents
 
@@ -33,6 +33,16 @@ Start `target/debug/cinecraft-cli --root <existing-directory>` with one JSON obj
 Restart the process and send `{"op":"open","args":{"file":"take.cinecraft"}}`. The output is a binary mask of a cube viewed along its axis. The first frame is intentionally a white square on black. This prototype only supports the reference scene and focal-length changes.
 
 The MCP stdio entry point is `target/debug/cinecraft-mcp --root <existing-directory>` (protocol 2025-03-26). See [commands](specs/001-scene-roundtrip/contracts/commands.md) and [verification](specs/001-scene-roundtrip/verification.md).
+
+### PowerShell 7 quickstart
+
+After the debug build, run this command from the repository root with the default Cargo target directory.
+
+~~~powershell
+pwsh -NoProfile -File ./tools/quickstart.ps1
+~~~
+
+The script runs the example above and the [restart scenario](specs/001-scene-roundtrip/quickstart.md) in separate directories. It checks that an invalid edit returns exit code 1 and leaves the scene unchanged. The script itself exits with 0 on success. Windows also checks every pixel using System.Drawing. This check does not enforce network isolation.
 
 ### Independent offline acceptance (Linux)
 
