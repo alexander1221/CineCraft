@@ -11,7 +11,7 @@ pub fn root() -> PathBuf {
     std::process::exit(2)
 }
 
-use cinecraft_app::{AppError, Command, CommandResult, Publication, Query, Session};
+use cinecraft_app::{AppError, Command, CommandResult, ProjectFileV1, Publication, Query, Session};
 use serde_json::{Value, json};
 
 fn diagnostic(error: AppError) -> Value {
@@ -39,7 +39,7 @@ fn diagnostic(error: AppError) -> Value {
 
 fn response(result: CommandResult<'_>) -> Value {
     let (mut value, publication) = match result {
-        CommandResult::Scene(scene) => return json!(scene),
+        CommandResult::Scene(scene) => return json!(ProjectFileV1::from(scene)),
         CommandResult::Saved { file, publication } => (json!({"file":file}), publication),
         CommandResult::Rendered {
             file,
@@ -88,7 +88,7 @@ fn dispatch(session: &mut Session, request: Value) -> Result<Value, AppError> {
         "inspect" => {
             let view = session.query(Query::Inspect)?;
             return Ok(
-                json!({"scene":view.scene,"horizontal_fov_deg":view.horizontal_fov_deg,"center_px":view.center_px}),
+                json!({"scene":ProjectFileV1::from(view.scene),"horizontal_fov_deg":view.horizontal_fov_deg,"center_px":view.center_px}),
             );
         }
         "create" => Command::Create,

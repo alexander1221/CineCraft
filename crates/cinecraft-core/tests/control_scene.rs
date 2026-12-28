@@ -70,3 +70,29 @@ fn visible_side_extends_beyond_front_face() {
         assert_eq!(rgb, [expected; 3], "column {x}");
     }
 }
+
+#[test]
+fn model_edit_drives_projection_and_mask() {
+    use cinecraft_core::{CoreError, Scene};
+    let mut scene = Scene::control();
+    scene.set_focal(36.).unwrap();
+    for bad in [
+        0.,
+        -1.,
+        f64::NAN,
+        f64::INFINITY,
+        f64::MAX,
+        f64::MIN_POSITIVE,
+    ] {
+        assert_eq!(scene.set_focal(bad), Err(CoreError::InvalidFocal));
+        assert_eq!(scene.camera().focal_mm, 36.);
+    }
+    assert_eq!(scene.center_px().unwrap(), [320., 180.]);
+    assert!(scene.horizontal_fov_deg().unwrap() < 90.);
+    // 640 px focal scale at depth 2 m gives a 320 px square.
+    let frame = scene.render().unwrap();
+    for (i, &rgb) in frame.as_chunks::<3>().0.iter().enumerate() {
+        let inside = (160..480).contains(&(i % 640)) && (20..340).contains(&(i / 640));
+        assert_eq!(rgb, [if inside { 255 } else { 0 }; 3]);
+    }
+}

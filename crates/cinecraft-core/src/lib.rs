@@ -1,65 +1,88 @@
 //! SPEC-001. Контрольная камера и CPU-рендер по ADR-0001 и ADR-0002.
 
-const WIDTH: usize = 640;
-const HEIGHT: usize = 360;
-const SENSOR_MM: f64 = 36.0;
+mod scene;
+pub use scene::{Camera, Cube, Scene};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CoreError {
+    InvalidId,
+    InvalidCamera,
+    InvalidCube,
+    InvalidFocal,
+    NonFiniteCoordinates,
+    BehindCamera,
+    ProjectionOverflow,
+}
+
+pub const WIDTH: usize = 640;
+pub const HEIGHT: usize = 360;
+const SENSOR_MM: [f64; 2] = [36., 20.25];
 const CX: f64 = WIDTH as f64 / 2.0;
 const CY: f64 = HEIGHT as f64 / 2.0;
 
-fn validate_focal(focal_mm: f64) -> Result<(), &'static str> {
+fn validate_focal(focal_mm: f64) -> Result<(), CoreError> {
     if focal_mm.is_finite() && focal_mm > 0.0 {
         Ok(())
     } else {
-        Err("focal_mm must be finite and positive")
+        Err(CoreError::InvalidFocal)
     }
 }
 
-fn camera_scale(focal_mm: f64, xyz: [f64; 3]) -> Result<f64, &'static str> {
+// Square pixels and fixed 16:9 sensor in SPEC-001 give the same scale on both axes.
+fn camera_scale(focal_mm: f64, sensor_width: f64, xyz: [f64; 3]) -> Result<f64, CoreError> {
     validate_focal(focal_mm)?;
     if !xyz.into_iter().all(f64::is_finite) {
-        return Err("coordinates must be finite");
+        return Err(CoreError::NonFiniteCoordinates);
     }
-    let scale = WIDTH as f64 * focal_mm / SENSOR_MM;
+    let scale = WIDTH as f64 * focal_mm / sensor_width;
     if !scale.is_finite() {
-        return Err("focal_mm exceeds camera range");
+        return Err(CoreError::InvalidFocal);
     }
     Ok(scale)
 }
 
 /// Горизонтальный угол в градусах для сенсора шириной 36 мм.
-pub fn fov_deg(focal_mm: f64) -> Result<f64, &'static str> {
+pub fn fov_deg(focal_mm: f64) -> Result<f64, CoreError> {
+    angle(focal_mm, SENSOR_MM[0])
+}
+
+fn angle(focal_mm: f64, sensor_width: f64) -> Result<f64, CoreError> {
     validate_focal(focal_mm)?;
-    let half_angle = (SENSOR_MM / 2.0 / focal_mm).atan();
+    let half_angle = (sensor_width / 2.0 / focal_mm).atan();
     Ok(2.0 * half_angle * 180.0 / std::f64::consts::PI)
 }
 
 /// Проекция точки в метрах на кадр без обрезки. Камера смотрит вдоль −Z.
-pub fn project(focal_mm: f64, point: [f64; 3]) -> Result<[f64; 2], &'static str> {
-    let scale = camera_scale(focal_mm, point)?;
+pub fn project(focal_mm: f64, point: [f64; 3]) -> Result<[f64; 2], CoreError> {
+    project_point(focal_mm, SENSOR_MM[0], point)
+}
+
+fn project_point(focal_mm: f64, sensor_width: f64, point: [f64; 3]) -> Result<[f64; 2], CoreError> {
+    let scale = camera_scale(focal_mm, sensor_width, point)?;
     let [x, y, z] = point;
     if z >= 0.0 {
-        return Err("point must be in front of camera");
+        return Err(CoreError::BehindCamera);
     }
     let uv = [CX + scale * x / -z, CY - scale * y / -z];
     if !uv.into_iter().all(f64::is_finite) {
-        return Err("projection exceeds numeric range");
+        return Err(CoreError::ProjectionOverflow);
     }
     Ok(uv)
 }
 
 // Пересечение положительного луча из начала координат с тремя слоями куба.
-fn hits_cube(ray: [f64; 3], center: [f64; 3]) -> bool {
+fn hits_cube(ray: [f64; 3], center: [f64; 3], half_side: f64) -> bool {
     let mut enter = 0.0_f64;
     let mut exit = f64::INFINITY;
     for (direction, c) in ray.into_iter().zip(center) {
         if direction == 0.0 {
-            if c.abs() > 0.5 {
+            if c.abs() > half_side {
                 return false;
             }
             continue;
         }
-        let a = (c - 0.5) / direction;
-        let b = (c + 0.5) / direction;
+        let a = (c - half_side) / direction;
+        let b = (c + half_side) / direction;
         enter = enter.max(a.min(b));
         exit = exit.min(a.max(b));
         if exit < enter {
@@ -71,13 +94,22 @@ fn hits_cube(ray: [f64; 3], center: [f64; 3]) -> bool {
 
 /// Белый единичный куб на чёрном фоне. Центр задан в метрах.
 /// Возвращает RGB8 640 × 360 построчно от верхнего левого угла.
-pub fn render(focal_mm: f64, center: [f64; 3]) -> Result<Vec<u8>, &'static str> {
-    let scale = camera_scale(focal_mm, center)?;
+pub fn render(focal_mm: f64, center: [f64; 3]) -> Result<Vec<u8>, CoreError> {
+    render_cube(focal_mm, SENSOR_MM[0], center, scene::SIDE)
+}
+
+fn render_cube(
+    focal_mm: f64,
+    sensor_width: f64,
+    center: [f64; 3],
+    side: f64,
+) -> Result<Vec<u8>, CoreError> {
+    let scale = camera_scale(focal_mm, sensor_width, center)?;
     let mut frame = vec![0; WIDTH * HEIGHT * 3];
     for (index, rgb) in frame.as_chunks_mut::<3>().0.iter_mut().enumerate() {
         let dx = (index % WIDTH) as f64 + 0.5 - CX;
         let dy = CY - ((index / WIDTH) as f64 + 0.5);
-        if hits_cube([dx, dy, -scale], center) {
+        if hits_cube([dx, dy, -scale], center, side / 2.) {
             rgb.fill(255);
         }
     }
@@ -86,7 +118,9 @@ pub fn render(focal_mm: f64, center: [f64; 3]) -> Result<Vec<u8>, &'static str> 
 
 #[cfg(test)]
 mod tests {
-    use super::hits_cube;
+    fn hits_cube(ray: [f64; 3], center: [f64; 3]) -> bool {
+        super::hits_cube(ray, center, 0.5)
+    }
 
     #[test]
     fn parallel_inside_behind_and_tangent() {

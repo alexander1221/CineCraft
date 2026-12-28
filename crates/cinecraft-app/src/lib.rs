@@ -1,51 +1,14 @@
-use cinecraft_core::{fov_deg, project, render};
-use serde::{Deserialize, Serialize};
+pub use cinecraft_core::Scene;
+use cinecraft_core::{CoreError, HEIGHT, WIDTH};
+mod project;
+pub use project::ProjectFileV1;
 
 use std::{
     fs::{self, File},
-    io::{Read, Write},
+    io::Write,
     path::{Path, PathBuf},
 };
 
-#[derive(Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Scene {
-    version: u32,
-    camera: Camera,
-    cube: Cube,
-}
-#[derive(Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Camera {
-    id: String,
-    position_m: [f64; 3],
-    sensor_mm: [f64; 2],
-    focal_mm: f64,
-}
-#[derive(Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Cube {
-    id: String,
-    center_m: [f64; 3],
-    side_m: f64,
-}
-const CENTER: [f64; 3] = [0., 0., -2.5];
-fn initial() -> Scene {
-    Scene {
-        version: 1,
-        camera: Camera {
-            id: "camera-1".into(),
-            position_m: [0.; 3],
-            sensor_mm: [36., 20.25],
-            focal_mm: 18.,
-        },
-        cube: Cube {
-            id: "cube-1".into(),
-            center_m: CENTER,
-            side_m: 1.,
-        },
-    }
-}
 #[derive(Debug, PartialEq, Eq)]
 pub enum AppError {
     Validation(&'static str),
@@ -66,12 +29,18 @@ fn io(e: std::io::Error) -> AppError {
         AppError::Io("file")
     }
 }
-fn focal(f: f64) -> Res<f64> {
-    let a = fov_deg(f).map_err(|_| invalid("focal_mm"))?;
-    if !(0. < a && a < 180. && (640. * f).is_finite()) {
-        return Err(invalid("focal_mm"));
+impl From<CoreError> for AppError {
+    fn from(error: CoreError) -> Self {
+        match error {
+            CoreError::InvalidFocal => invalid("focal_mm"),
+            CoreError::InvalidId
+            | CoreError::InvalidCamera
+            | CoreError::InvalidCube
+            | CoreError::NonFiniteCoordinates
+            | CoreError::BehindCamera
+            | CoreError::ProjectionOverflow => invalid("scene"),
+        }
     }
-    Ok(a)
 }
 fn path(root: &Path, s: &str, ext: &str) -> Res<PathBuf> {
     let stem = s.strip_suffix(ext).ok_or_else(|| invalid("file"))?;
@@ -97,59 +66,6 @@ fn path(root: &Path, s: &str, ext: &str) -> Res<PathBuf> {
         return Err(invalid("file"));
     }
     Ok(root.join(s))
-}
-fn load(p: &Path) -> Res<Scene> {
-    let m = p.symlink_metadata().map_err(io)?;
-    if !m.is_file() || m.len() > 65536 {
-        return Err(invalid("file"));
-    }
-    let mut bytes = Vec::new();
-    File::open(p)
-        .map_err(io)?
-        .take(65537)
-        .read_to_end(&mut bytes)
-        .map_err(io)?;
-    if bytes.len() > 65536 {
-        return Err(invalid("file"));
-    }
-    #[derive(Deserialize)]
-    struct Header {
-        version: u32,
-    }
-    // Serde also accepts positional arrays for structs. Projects require an object.
-    if bytes.iter().find(|b| !b.is_ascii_whitespace()) != Some(&b'{') {
-        return Err(invalid("file"));
-    }
-    // A JSON map would silently keep the last duplicate version.
-    let header: Header = serde_json::from_slice(&bytes).map_err(|e| {
-        if e.is_data() {
-            invalid("version")
-        } else {
-            invalid("file")
-        }
-    })?;
-    if header.version != 1 {
-        return Err(AppError::UnsupportedVersion);
-    }
-    let mut s: Scene = serde_json::from_slice(&bytes).map_err(|_| invalid("file"))?;
-    let c = &s.camera;
-    let b = &s.cube;
-    if c.id.trim().is_empty()
-        || b.id.trim().is_empty()
-        || c.id == b.id
-        || c.sensor_mm != [36., 20.25]
-        || c.position_m != [0.; 3]
-        || b.center_m != CENTER
-        || b.side_m != 1.
-    {
-        return Err(invalid("scene"));
-    }
-    focal(c.focal_mm)?;
-    // ADR-0001: equality accepts both signs of zero. Restore the exact
-    // canonical coordinates only after checking the fixed v1 pose.
-    s.camera.position_m = [0.; 3];
-    s.cube.center_m = CENTER;
-    Ok(s)
 }
 #[derive(Debug, PartialEq, Eq)]
 pub enum Publication {
@@ -226,12 +142,12 @@ impl Session {
 
     pub fn query(&self, query: Query) -> Res<Inspection<'_>> {
         let scene = self.scene.as_ref().ok_or(AppError::State)?;
-        let f = scene.camera.focal_mm;
+
         match query {
             Query::Inspect => Ok(Inspection {
                 scene,
-                horizontal_fov_deg: focal(f)?,
-                center_px: project(f, CENTER).map_err(|_| invalid("focal_mm"))?,
+                horizontal_fov_deg: scene.horizontal_fov_deg()?,
+                center_px: scene.center_px()?,
             }),
         }
     }
@@ -239,31 +155,31 @@ impl Session {
     pub fn execute(&mut self, command: Command) -> Res<CommandResult<'_>> {
         match command {
             Command::Create | Command::Open(_) if self.scene.is_some() => Err(AppError::State),
-            Command::Create => Ok(CommandResult::Scene(self.scene.insert(initial()))),
+            Command::Create => Ok(CommandResult::Scene(self.scene.insert(Scene::control()))),
             Command::Open(file) => {
-                let candidate = load(&path(&self.root, &file, ".cinecraft")?)?;
+                let candidate = project::load(&path(&self.root, &file, ".cinecraft")?)?;
                 Ok(CommandResult::Scene(self.scene.insert(candidate)))
             }
             Command::SetFocal(value) => {
                 let s = self.scene.as_mut().ok_or(AppError::State)?;
-                focal(value)?;
-                s.camera.focal_mm = value;
+                s.set_focal(value)?;
                 Ok(CommandResult::Scene(s))
             }
             Command::Save(file) => {
                 let s = self.scene.as_ref().ok_or(AppError::State)?;
                 let dest = path(&self.root, &file, ".cinecraft")?;
-                let data = serde_json::to_vec(s).map_err(|_| invalid("scene"))?;
+                let data =
+                    serde_json::to_vec(&ProjectFileV1::from(s)).map_err(|_| invalid("scene"))?;
                 let publication = publish(&dest, &data)?;
                 Ok(CommandResult::Saved { file, publication })
             }
             Command::Render(file) => {
                 let s = self.scene.as_ref().ok_or(AppError::State)?;
                 let p = path(&self.root, &file, ".png")?;
-                let rgb = render(s.camera.focal_mm, CENTER).map_err(|_| invalid("focal_mm"))?;
+                let rgb = s.render()?;
                 let mut data = Vec::new();
                 {
-                    let mut enc = png::Encoder::new(&mut data, 640, 360);
+                    let mut enc = png::Encoder::new(&mut data, WIDTH as u32, HEIGHT as u32);
                     enc.set_color(png::ColorType::Rgb);
                     enc.set_depth(png::BitDepth::Eight);
                     let mut w = enc.write_header().map_err(|_| AppError::Io("png"))?;
@@ -273,8 +189,8 @@ impl Session {
                 let publication = publish(&p, &data)?;
                 Ok(CommandResult::Rendered {
                     file,
-                    width: 640,
-                    height: 360,
+                    width: WIDTH as u32,
+                    height: HEIGHT as u32,
                     publication,
                 })
             }

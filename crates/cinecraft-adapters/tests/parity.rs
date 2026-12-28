@@ -147,6 +147,10 @@ fn rejected_projects_leave_session_empty() {
             ),
             (GOOD.replace("version\":1", "version\":\"1\""), "validation"),
             (GOOD.replace("side_m", "extra"), "validation"),
+            (GOOD.replace("side_m\":1", "side_m\":2"), "validation"),
+            (GOOD.replace("20.25", "24"), "validation"),
+            (GOOD.replace("focal_mm\":24", "focal_mm\":0"), "validation"),
+            (GOOD.replace("\"b\"", "\"a\""), "validation"),
             ("[2]".to_owned(), "validation"),
         ]
         .into_iter()
@@ -240,5 +244,52 @@ fn unavailable_operation_precedes_invalid_argument_value() {
         }
         assert_eq!(rows[4]["error"]["code"], "validation");
         assert_eq!(rows[4]["error"]["field"], "focal_mm");
+    }
+}
+
+#[test]
+fn legacy_project_keeps_ids_and_optics_across_processes() {
+    // Independent v1 fixture, not serialized by the code under test.
+    let bytes = r#"{"version":1,"camera":{"id":"Камера 7","position_m":[0.0,0.0,0.0],"sensor_mm":[36.0,20.25],"focal_mm":36.0},"cube":{"id":"Box 9","center_m":[0.0,0.0,-2.5],"side_m":1.0}}"#;
+    let original: Value = serde_json::from_str(bytes).unwrap();
+    for mcp in [false, true] {
+        let dir = std::env::temp_dir().join(format!("legacy-{}-{mcp}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        fs::write(dir.join("old.cinecraft"), bytes).unwrap();
+        let first = run(
+            &dir,
+            mcp,
+            &[
+                ("open", json!({"file":"old.cinecraft"})),
+                ("inspect", json!({})),
+                ("save", json!({"file":"copy.cinecraft"})),
+                ("render", json!({"file":"before.png"})),
+            ],
+            false,
+        );
+        let second = run(
+            &dir,
+            !mcp,
+            &[
+                ("open", json!({"file":"copy.cinecraft"})),
+                ("inspect", json!({})),
+                ("render", json!({"file":"after.png"})),
+            ],
+            false,
+        );
+        assert_eq!(first[0]["result"], original);
+        assert_eq!(first[..2], second[..2]);
+        assert_eq!(first[1]["result"]["scene"], original);
+        assert_eq!(first[1]["result"]["center_px"], json!([320.0, 180.0]));
+        assert!(first[1]["result"]["horizontal_fov_deg"].as_f64().unwrap() < 90.);
+        assert_eq!(
+            fs::read_to_string(dir.join("old.cinecraft")).unwrap(),
+            bytes
+        );
+        assert_eq!(
+            fs::read(dir.join("before.png")).unwrap(),
+            fs::read(dir.join("after.png")).unwrap()
+        );
+        fs::remove_dir_all(dir).unwrap();
     }
 }
