@@ -112,3 +112,4 @@ Linux x86_64, Rust 1.100.1, debug. Изменены документы и тес
 - PASS — отдельно декодированы пять PNG в Pillow 13.0.0. Во всех кадрах RGB8 640 × 360 белые только столбцы 240–399 в строках 100–259. Расхождений нет.
 - PASS — actionlint 1.7.12 проверил .github/workflows/ci.yml. В Windows сценарий использует System.Drawing для проверки каждого пикселя. Результат этого шага относится к запуску CI для конкретного SHA.
 - PowerShell не отключает сеть. Независимую проверку CLI и MCP с seccomp выполняет tools/acceptance.py на Linux.
+- PASS — [Windows CI для 016c30d](https://github.com/alexander1221/CineCraft/actions/runs/52196101094). PowerShell выполнил примеры, System.Drawing проверил все пять масок. Локальный повтор с установленным pwsh 7.7.1 на Linux прошёл. В отдельном прогоне tools/acceptance.py подтверждены SC-001–006 с seccomp.

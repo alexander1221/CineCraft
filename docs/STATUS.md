@@ -11,7 +11,7 @@
 ## Ближайшая работа
 - В main через [PR #11](https://github.com/alexander1221/CineCraft/pull/11) принят независимый сценарий CLI и MCP. На 0d73713 прошли [три ОС](https://github.com/alexander1221/CineCraft/actions/runs/52186485055) и локальная приёмка Linux с seccomp. После изменений кода повторить приёмку на итоговом SHA.
 - [PR #22](https://github.com/alexander1221/CineCraft/pull/22) принят в main. T004 завершена, ADR-0001–0005 согласованы.
-- [#23 · T019](https://github.com/alexander1221/CineCraft/issues/23) — [сценарий PowerShell](../tools/quickstart.ps1) проверен локально на Linux. Сверить шаг проверки PNG в Windows CI. После слияния выполнить приёмку milestone на итоговом SHA и обновить #3.
+- [#23 · T019](https://github.com/alexander1221/CineCraft/issues/23) — [сценарий PowerShell](../tools/quickstart.ps1) проверен локально на Linux. [Windows CI](https://github.com/alexander1221/CineCraft/actions/runs/52196101094) проверил все пять PNG на 016c30d. После слияния выполнить приёмку milestone на итоговом SHA и обновить #3.
 
 ## Границы проверки
 Сетевая изоляция проверена на Linux. Утверждение конституции, выпуск, GPU и GUI остаются открытыми.
