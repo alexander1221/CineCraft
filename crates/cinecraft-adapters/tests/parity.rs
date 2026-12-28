@@ -219,3 +219,26 @@ fn open_and_save_canonicalize_signed_zero() {
         }
     }
 }
+
+#[test]
+fn unavailable_operation_precedes_invalid_argument_value() {
+    for mcp in [false, true] {
+        let rows = run(
+            &std::env::temp_dir(),
+            mcp,
+            &[
+                ("save", json!({"file":false})),
+                ("set_focal", json!({"focal_mm":"bad"})),
+                ("create", json!({})),
+                ("open", json!({"file":false})),
+                ("set_focal", json!({"focal_mm":"bad"})),
+            ],
+            true,
+        );
+        for i in [0, 1, 3] {
+            assert_eq!(rows[i]["error"]["code"], "state");
+        }
+        assert_eq!(rows[4]["error"]["code"], "validation");
+        assert_eq!(rows[4]["error"]["field"], "focal_mm");
+    }
+}

@@ -10,7 +10,7 @@
 
 ## Ближайшая работа
 - В main через [PR #11](https://github.com/alexander1221/CineCraft/pull/11) принят независимый сценарий CLI и MCP. На 0d73713 прошли [три ОС](https://github.com/alexander1221/CineCraft/actions/runs/52186485055) и локальная приёмка Linux с seccomp. После изменений кода повторить приёмку на итоговом SHA.
-- [PR #16](https://github.com/alexander1221/CineCraft/pull/16) принят в main. Согласованы ADR-0001, ADR-0002, [ADR-0003](adr/0003-workspace.md) и ADR-0005. Далее обсудить [ADR-0004](adr/0004-commands.md), включая типизированные команды, результаты и прикладные ошибки.
+- [PR #18](https://github.com/alexander1221/CineCraft/pull/18) принят в main. ADR-0001–0005 согласованы. Сверить CI и ревью [#19](https://github.com/alexander1221/CineCraft/issues/19) по [ADR-0004](adr/0004-commands.md), затем перейти к T004.
 - T004 — перенести модель и типизированные предметные ошибки в core, получать геометрию и оптику из модели. Оставить ProjectFileV1 в app. Проверить совместимость проектов и внешних контрактов. T019 — проверить PowerShell из quickstart.md.
 
 ## Границы проверки
