@@ -4,7 +4,7 @@
 
 28 декабря 2026 года · [#3](https://github.com/alexander1221/CineCraft/issues/3) · [9b34e769cd9e4b4f0870f661ce9f437518919e63](https://github.com/alexander1221/CineCraft/commit/9b34e769cd9e4b4f0870f661ce9f437518919e63) после PR #24. Проверены T001–T020 и [чек-лист требований](checklists/requirements.md). Записи ниже этого раздела отражают предыдущие этапы.
 
-[CI main](https://github.com/alexander1221/CineCraft/actions/runs/52196826575) — PASS, Linux и Windows. [Приёмка milestone](https://github.com/alexander1221/CineCraft/actions/runs/52196932793) — Linux и Windows прошли. На момент подготовки отчёта macOS ожидала runner. Окончательный статус для этого SHA см. в [#3](https://github.com/alexander1221/CineCraft/issues/3).
+[CI main](https://github.com/alexander1221/CineCraft/actions/runs/52196826575) — PASS, Linux и Windows. [Приёмка milestone](https://github.com/alexander1221/CineCraft/actions/runs/52196932793) — PASS на Linux, Windows и macOS для 9b34e76.
 
 | Проверка | Ожидание | Получено |
 |---|---|---|
