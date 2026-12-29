@@ -1,6 +1,6 @@
 # Программа проверки SPEC-002
 
-**28 декабря 2026 года.** T002 завершена. [Согласование](clarifications.md) относится к редакции fda44d1 из PR #30. [CI этой редакции](https://github.com/alexander1221/CineCraft/actions/runs/52314298800) прошёл. Сквозные сценарии v0.2 остаются NOT_RUN. Локальные результаты core приведены в разделах [T003](#t003) и [T004](#t004), [T005](#t005).
+**28 декабря 2026 года.** T002 завершена. [Согласование](clarifications.md) относится к редакции fda44d1 из PR #30. [CI этой редакции](https://github.com/alexander1221/CineCraft/actions/runs/52314298800) прошёл. Сквозные сценарии v0.2 остаются NOT_RUN. Локальные результаты core приведены в разделах [T003](#t003), [T004](#t004) и [T005](#t005). История в app проверена в [T006](#t006).
 
 ## Проверка до реализации
 
@@ -153,3 +153,13 @@ cargo run --offline --locked -p cinecraft-core --example m7 | python3 specs/002-
 - PASS G7. В изолированных копиях через rustc --test обнаружены обратный порядок произведения, запись только связи, обрезка масштаба, проверка только первого узла и только начала координат. Обрезку первоначально скрывал отказ на этапе сравнения мира. Добавлена отдельная проверка relative.
 - PASS G4, G8. Cargo.lock и зависимости не менялись. Успешны cargo fmt --all -- --check, cargo check --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings, cargo build --workspace --locked, cargo test --workspace --locked --offline (38/38).
 - PASS G5 для v0.1. PowerShell 7.7.1, pwsh -NoProfile -File ./tools/quickstart.ps1 прошёл US1, README, validation, restart. Для T005 не менялись рендер и GPU (G10, G12). История, резерв, G11, G13, G14 и M7 через CLI и MCP остаются NOT_RUN.
+
+## T006
+
+30 декабря 2026 · [#37](https://github.com/alexander1221/CineCraft/issues/37) · [PR #38](https://github.com/alexander1221/CineCraft/pull/38) · Linux x86_64, Rust 1.100.1, debug. База abaf931, начальные ожидания da598db, проверенный код 89dd9cf. FR/SC-004, 005, 008 в app.
+
+- PASS G1, G3, G9. До реализации [тесты](../../crates/cinecraft-app/tests/history.rs) дали E0433. После реализации cargo test --offline --locked -p cinecraft-app --test history прошёл 9/9. H1 и H4 проверили флаги, версии, неудачное открытие, отказ keep_world и доступность обоих направлений. H2 проверил запреты, восстановление родителя, удаление исходного куба и резерв после удаления, вытеснения и отмены. При превышении 16 кубов или 128 сущностей повтор с тем же ID после удаления прошёл. На 4096 ID следующее создание отклонено, перемещение курсора доступно.
+- PASS G2, G7 для независимых ожиданий. H3 сверил последовательности фокуса после 32 и 33 правок и ветвление от S2. H5 сверил родителя и биты локальной позы в 100 циклах. В отдельной копии той же командой обнаружены 5/5 подмен по одной за запуск — вытеснение до отсечения, ранняя потеря Redo, очистка резерва при Undo, освобождение ID при удалении и резервирование до проверки мира. Внешнее ревью отдельно.
+- PASS G5, G10 в app. В M5 до удаления 34 400 белых пикселей, после восстановления кадр совпал побайтово. Рендер при доступном Redo сохранил курсор. После удаления PNG переходы не создали его заново. Конфликт сохранения v1 сохранил Redo. Регрессия v0.1 в PowerShell 7.7.1 через pwsh -NoProfile -File ./tools/quickstart.ps1 прошла US1, README, validation, restart.
+- PASS G4, G8. Cargo.lock и зависимости не изменены. Успешны cargo fmt --all -- --check, cargo check --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings, cargo build --workspace --locked, cargo test --workspace --locked --offline (47/47).
+- NOT_RUN для сохранения и повторного открытия v2, размера кандидата, полного H6, G11, G13 и G14 в расширенном профиле. Доступ к новым правкам пока через Session::edit. G12 неприменима без GPU.

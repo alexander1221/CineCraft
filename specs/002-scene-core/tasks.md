@@ -22,7 +22,9 @@
 
 T004 · [#33](https://github.com/alexander1221/CineCraft/issues/33) · [PR #34](https://github.com/alexander1221/CineCraft/pull/34). Мировые позы, проекции и маски [проверены в core](verification.md#t004). PR #34 слит в d3e9dbf.
 
-T005 · [#35](https://github.com/alexander1221/CineCraft/issues/35) · [PR #36](https://github.com/alexander1221/CineCraft/pull/36). Обе стратегии, перенос группы с двумя листьями и M7 [проверены в core](verification.md#t005). После слияния перейти к T006.
+T005 · [#35](https://github.com/alexander1221/CineCraft/issues/35) · [PR #36](https://github.com/alexander1221/CineCraft/pull/36). Обе стратегии, перенос группы с двумя листьями и M7 [проверены в core](verification.md#t005). PR #36 слит в abaf931.
+
+T006 · [#37](https://github.com/alexander1221/CineCraft/issues/37) · [PR #38](https://github.com/alexander1221/CineCraft/pull/38). Обе строки T006 [проверены в app](verification.md#t006). Файлы v2 и проверка размера кандидата остаются в T007 после слияния.
 
 ## Расширение ADR-0006 · [US5](spec.md)
 
