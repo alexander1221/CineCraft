@@ -1,6 +1,7 @@
 //! Контрольная сцена SPEC-001 и структура леса SPEC-002.
 
 pub mod graph;
+pub mod world;
 
 mod scene;
 pub use scene::{Camera, Cube, Scene};
@@ -107,15 +108,19 @@ fn render_cube(
     side: f64,
 ) -> Result<Vec<u8>, CoreError> {
     let scale = camera_scale(focal_mm, sensor_width, center)?;
+    Ok(sample_frame(scale, |ray| hits_cube(ray, center, side / 2.)))
+}
+
+fn sample_frame(scale: f64, hits: impl Fn([f64; 3]) -> bool) -> Vec<u8> {
     let mut frame = vec![0; WIDTH * HEIGHT * 3];
     for (index, rgb) in frame.as_chunks_mut::<3>().0.iter_mut().enumerate() {
         let dx = (index % WIDTH) as f64 + 0.5 - CX;
         let dy = CY - ((index / WIDTH) as f64 + 0.5);
-        if hits_cube([dx, dy, -scale], center, side / 2.) {
+        if hits([dx, dy, -scale]) {
             rgb.fill(255);
         }
     }
-    Ok(frame)
+    frame
 }
 
 #[cfg(test)]
