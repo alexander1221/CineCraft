@@ -1,12 +1,13 @@
 use serde_json::json;
 use std::io::{self, BufRead, Write};
 fn main() -> io::Result<std::process::ExitCode> {
-    let mut app = cinecraft_app::Session::new(cinecraft_adapters::root());
+    let (root, profile) = cinecraft_adapters::startup();
+    let mut app = cinecraft_app::Session::new(root);
     let mut failed = false;
     let mut out = io::stdout().lock();
     for line in io::stdin().lock().lines() {
         let reply = match serde_json::from_str(&line?) {
-            Ok(req) => cinecraft_adapters::execute(&mut app, req),
+            Ok(req) => cinecraft_adapters::execute(profile, &mut app, req),
             Err(_) => {
                 json!({"error":{"code":"validation","field":"request","message":"Invalid JSON"}})
             }

@@ -260,3 +260,44 @@ fn precedence_and_world() {
     );
     assert_eq!(r[7], r[15]);
 }
+
+#[test]
+fn rejected_poses_do_not_consume_id_or_clear_redo() {
+    let mut steps = vec![
+        ("create", json!({})),
+        ("add_group", json!({"id":"A","parent_id":null})),
+        ("undo", json!({})),
+    ];
+    let valid = json!({"translation_m":[0,0,-2.5],"rotation_xyzw":[0,0,0,1],"scale":1});
+    for (field, bad) in [
+        ("scale", json!(0)),
+        ("scale", json!(-1)),
+        ("scale", json!(true)),
+        ("rotation_xyzw", json!([0, 0, 0, 0])),
+        ("translation_m", json!([0, 1])),
+        ("rotation_xyzw", json!([0, 0, 0, 1, 1])),
+    ] {
+        let mut t = valid.clone();
+        t[field] = bad;
+        steps.push(("add_cube", json!({"id":"B","parent_id":null,"transform":t})));
+    }
+    steps.push(("redo", json!({})));
+    steps.push((
+        "add_cube",
+        json!({"id":"B","parent_id":"A","transform":valid}),
+    ));
+    steps.push(("remove_node", json!({"id":"B"})));
+    steps.push(("remove_node", json!({"id":"A"})));
+    steps.push(("undo", json!({})));
+    steps.push(("undo", json!({})));
+    let replies = both(&steps);
+    for row in &replies[3..9] {
+        assert_eq!(row["error"]["field"], "transform");
+    }
+    assert_eq!(replies[9], replies[1]);
+    assert_eq!(replies[10]["result"]["nodes"][1]["parent_id"], "A");
+    assert_eq!(replies[11], replies[1]);
+    assert_eq!(replies[12]["result"]["version"], 2);
+    assert_eq!(replies[13], replies[11]);
+    assert_eq!(replies[14], replies[10]);
+}
