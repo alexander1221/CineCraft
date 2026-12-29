@@ -47,6 +47,8 @@ fn m1_m6_parent_scale_basis_and_descendants() {
     assert_eq!(w.get("second").unwrap().translation(), [1., 4., -6.]);
     // Local half-turn about X precedes the cyclic permutation of axes.
     nodes[2].1 = pose([1., 0., 0.], [1., 0., 0., 0.], 0.5);
+    let rotated = World::build("cam", &nodes).unwrap();
+    assert_eq!(rotated.get("G").unwrap().point([1., 0., 0.]), [1., 5., -5.]);
     assert_eq!(
         World::build("cam", &nodes)
             .unwrap()
