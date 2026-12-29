@@ -1,6 +1,6 @@
 # Программа проверки SPEC-002
 
-**28 декабря 2026 года.** T002 завершена. [Согласование](clarifications.md) относится к редакции fda44d1 из PR #30. [CI этой редакции](https://github.com/alexander1221/CineCraft/actions/runs/52314298800) прошёл. Все функциональные сценарии v0.2 имеют статус NOT_RUN, потому что реализация не начата.
+**28 декабря 2026 года.** T002 завершена. [Согласование](clarifications.md) относится к редакции fda44d1 из PR #30. [CI этой редакции](https://github.com/alexander1221/CineCraft/actions/runs/52314298800) прошёл. Сквозные сценарии v0.2 остаются NOT_RUN. Локальные результаты core приведены в разделе [T003](#t003).
 
 ## Проверка до реализации
 
@@ -110,3 +110,13 @@ python3 specs/002-scene-core/check-v1.py "$base/target/debug"
 ## T002
 
 28 декабря 2026 года · Linux · [PR #30](https://github.com/alexander1221/CineCraft/pull/30). Владелец согласовал редакцию fda44d1. После обновления статусов прошли проверка структуры Spec Kit, относительных ссылок, JSON из quickstart, git diff --check, M5 (24 перестановки), M7, сборка debug и PowerShell quickstart SPEC-001. Команды для последних двух проверок — `cargo build --workspace --locked --offline` и `pwsh -NoProfile -File ./tools/quickstart.ps1`. Повтор G13 на 9b34e76 подтвердил дефект в обоих интерфейсах. Исправление и проверка двух поколений остаются обязательными для T007–T009.
+
+## T003
+
+30 декабря 2026 · [#31](https://github.com/alexander1221/CineCraft/issues/31) · [PR #32](https://github.com/alexander1221/CineCraft/pull/32) · Linux, rustc 1.100.1, debug. База 7ab8359. Проверяется структурная часть FR/SC-001, 004, 008. Сравнение точное, вещественных данных нет.
+
+- PASS G1, G3, G9. [Тесты](../../crates/cinecraft-core/tests/graph.rs) 209a142 до реализации дали ожидаемый E0433. На d8c1bfb команда `cargo test --locked --offline -p cinecraft-core --test graph` прошла 6/6. Все 24 перестановки M5 сохранили связи и порядок родитель → ребёнок. Проверены коллизии, пробелы, Unicode, создание ID 128/129 байт и ссылка на длинный ID, глубина 16/17, 0/1/16/17 кубов, 128/129 сущностей.
+- PASS G2 для алгоритма. Отдельная проверка от каждого узла к корню по номерам, с собственным множеством посещённых вершин, совпала с обходом от корней для всех 6⁵ назначений родителей четырём группам и кубу. Независимое ревью PR ещё предстоит.
+- PASS G7. В трёх отдельных копиях [graph.rs](../../crates/cinecraft-core/src/graph.rs) через rustc --test запущен тот же набор. Сравнение числа поставленных в очередь вместо обработанных пропустило уровень 17, удаление итогового условия пропустило цикл, постоянный индекс 0 нарушил M5. Каждая подмена дала ожидаемый сбой.
+- PASS G4, G8. Зависимости и Cargo.lock не изменены. Успешны cargo fmt --all -- --check, cargo check --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings, cargo build --workspace --locked и cargo test --workspace --locked --offline (24/24).
+- PASS G5 для регрессии v0.1. PowerShell 7.7.1, `pwsh -NoProfile -File ./tools/quickstart.ps1` прошёл US1, README, validation, restart. Потребители нового графа и G11, G13, G14 остаются NOT_RUN до следующих задач. G10 и G12 к структуре без рендера неприменимы.

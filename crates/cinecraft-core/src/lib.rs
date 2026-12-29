@@ -1,4 +1,6 @@
-//! SPEC-001. Контрольная камера и CPU-рендер по ADR-0001 и ADR-0002.
+//! Контрольная сцена SPEC-001 и структура леса SPEC-002.
+
+pub mod graph;
 
 mod scene;
 pub use scene::{Camera, Cube, Scene};
