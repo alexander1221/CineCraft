@@ -14,6 +14,24 @@ pub struct Camera {
 }
 
 impl Camera {
+    fn check_geometry(&self) -> Result<(), CoreError> {
+        if self.position_m != ORIGIN || self.sensor_mm != SENSOR_MM {
+            return Err(CoreError::InvalidCamera);
+        }
+        Ok(())
+    }
+
+    /// Проверяет фиксированную камеру обеих версий и канонизирует нули.
+    pub fn validated(mut self) -> Result<Self, CoreError> {
+        if self.id.trim().is_empty() {
+            return Err(CoreError::InvalidId);
+        }
+        self.check_geometry()?;
+        check_focal(self.focal_mm, self.sensor_mm[0])?;
+        self.position_m = ORIGIN;
+        Ok(self)
+    }
+
     pub fn set_focal(&mut self, value: f64) -> Result<(), CoreError> {
         check_focal(value, self.sensor_mm[0])?;
         self.focal_mm = value;
@@ -57,9 +75,7 @@ impl Scene {
         if camera.id.trim().is_empty() || cube.id.trim().is_empty() || camera.id == cube.id {
             return Err(CoreError::InvalidId);
         }
-        if camera.position_m != ORIGIN || camera.sensor_mm != SENSOR_MM {
-            return Err(CoreError::InvalidCamera);
-        }
+        camera.check_geometry()?;
         if cube.center_m != CENTER || cube.side_m != SIDE {
             return Err(CoreError::InvalidCube);
         }

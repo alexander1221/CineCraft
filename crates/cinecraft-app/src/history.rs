@@ -145,10 +145,16 @@ pub struct Document {
 }
 
 impl Document {
-    pub(crate) fn new(scene: Scene) -> Self {
-        let reserved = HashSet::from([scene.camera().id.clone(), scene.cube().id.clone()]);
+    pub(crate) fn new(snapshot: Snapshot) -> Self {
+        let mut reserved = HashSet::from([snapshot.camera().id.clone()]);
+        match &snapshot {
+            Snapshot::V1(s) => {
+                reserved.insert(s.cube().id.clone());
+            }
+            Snapshot::V2(s) => reserved.extend(s.nodes.keys().cloned()),
+        }
         Self {
-            states: VecDeque::from([Snapshot::V1(scene)]),
+            states: VecDeque::from([snapshot]),
             cursor: 0,
             reserved,
         }
@@ -247,6 +253,7 @@ impl Document {
         if let Snapshot::V2(scene) = &candidate {
             scene.world()?;
         }
+        super::project::encode(&candidate)?;
         // После проверки кандидата нет отказов предметной модели.
         self.states.truncate(self.cursor + 1);
         self.states.push_back(candidate);

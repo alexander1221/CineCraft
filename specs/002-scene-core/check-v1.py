@@ -145,10 +145,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("accepted", type=Path)
     parser.add_argument("--candidate", type=Path)
+    parser.add_argument("--legacy-only", action="store_true",
+                        help="Сравнить только обычный профиль до подключения T008")
     args = parser.parse_args()
     for name in ("cinecraft-cli", "cinecraft-mcp"):
         old = args.accepted / name
         check(old, old, False, True)
         if args.candidate:
-            for profile in (False, True):
+            for profile in ((False,) if args.legacy_only else (False, True)):
                 check(old, args.candidate / name, profile, False)
