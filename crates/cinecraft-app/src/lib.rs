@@ -1,5 +1,7 @@
+pub mod history;
 pub use cinecraft_core::Scene;
 use cinecraft_core::{CoreError, HEIGHT, WIDTH};
+use history::{Document, Edit, Snapshot};
 mod project;
 pub use project::ProjectFileV1;
 
@@ -14,6 +16,7 @@ pub enum AppError {
     Validation(&'static str),
     State,
     Conflict,
+    ConflictId,
     Io(&'static str),
     UnsupportedVersion,
 }
@@ -130,18 +133,28 @@ pub enum CommandResult<'a> {
 /// One sequential document session. See docs/adr/0004-commands.md.
 pub struct Session {
     root: PathBuf,
-    scene: Option<Scene>,
+    document: Option<Document>,
 }
 impl Session {
     pub fn new(root: PathBuf) -> Self {
-        Self { root, scene: None }
+        Self {
+            root,
+            document: None,
+        }
     }
     pub fn has_document(&self) -> bool {
-        self.scene.is_some()
+        self.document.is_some()
+    }
+
+    pub fn document(&self) -> Res<&Document> {
+        self.document.as_ref().ok_or(AppError::State)
+    }
+    pub fn edit(&mut self, edit: Edit<'_>) -> Res<()> {
+        self.document.as_mut().ok_or(AppError::State)?.edit(edit)
     }
 
     pub fn query(&self, query: Query) -> Res<Inspection<'_>> {
-        let scene = self.scene.as_ref().ok_or(AppError::State)?;
+        let scene = self.document()?.current().v1()?;
 
         match query {
             Query::Inspect => Ok(Inspection {
@@ -154,19 +167,29 @@ impl Session {
 
     pub fn execute(&mut self, command: Command) -> Res<CommandResult<'_>> {
         match command {
-            Command::Create | Command::Open(_) if self.scene.is_some() => Err(AppError::State),
-            Command::Create => Ok(CommandResult::Scene(self.scene.insert(Scene::control()))),
+            Command::Create | Command::Open(_) if self.document.is_some() => Err(AppError::State),
+            Command::Create => Ok(CommandResult::Scene(
+                self.document
+                    .insert(Document::new(Scene::control()))
+                    .current()
+                    .v1()?,
+            )),
             Command::Open(file) => {
                 let candidate = project::load(&path(&self.root, &file, ".cinecraft")?)?;
-                Ok(CommandResult::Scene(self.scene.insert(candidate)))
+                Ok(CommandResult::Scene(
+                    self.document
+                        .insert(Document::new(candidate))
+                        .current()
+                        .v1()?,
+                ))
             }
             Command::SetFocal(value) => {
-                let s = self.scene.as_mut().ok_or(AppError::State)?;
-                s.set_focal(value)?;
-                Ok(CommandResult::Scene(s))
+                self.document()?.current().v1()?;
+                self.edit(Edit::SetFocal(value))?;
+                Ok(CommandResult::Scene(self.document()?.current().v1()?))
             }
             Command::Save(file) => {
-                let s = self.scene.as_ref().ok_or(AppError::State)?;
+                let s = self.document()?.current().v1()?;
                 let dest = path(&self.root, &file, ".cinecraft")?;
                 let data =
                     serde_json::to_vec(&ProjectFileV1::from(s)).map_err(|_| invalid("scene"))?;
@@ -174,9 +197,12 @@ impl Session {
                 Ok(CommandResult::Saved { file, publication })
             }
             Command::Render(file) => {
-                let s = self.scene.as_ref().ok_or(AppError::State)?;
+                let snapshot = self.document()?.current();
                 let p = path(&self.root, &file, ".png")?;
-                let rgb = s.render()?;
+                let rgb = match snapshot {
+                    Snapshot::V1(s) => s.render()?,
+                    Snapshot::V2(s) => s.world()?.render(s.camera.focal_mm)?,
+                };
                 let mut data = Vec::new();
                 {
                     let mut enc = png::Encoder::new(&mut data, WIDTH as u32, HEIGHT as u32);

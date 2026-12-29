@@ -27,6 +27,7 @@ fn diagnostic(error: AppError) -> Value {
         ),
         AppError::State => ("state", "op", "Operation unavailable in current session"),
         AppError::Conflict => ("conflict", "file", "File exists"),
+        AppError::ConflictId => ("conflict", "id", "ID already reserved"),
         AppError::Io(field) => ("io", field, "File operation failed"),
         AppError::UnsupportedVersion => (
             "unsupported_version",
