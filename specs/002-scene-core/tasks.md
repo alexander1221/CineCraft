@@ -18,7 +18,9 @@
 | T008 | T007 | Схемы обоих профилей, флаги H4, одинаковые коды отказов | Общие операции CLI и MCP в adapters | US1–5 · FR/SC-007 |
 | T009 | T008 | Независимый прогон, G13 с двумя поколениями, мутации, чистая сборка | Собрать отчёт и проверить регрессии v0.1 | US1–5 · FR/SC-001–008 |
 
-Каждая будущая задача реализации начинается с Issue и независимого ожидания. Вносить фактические результаты в verification.md с SHA, средой и ссылками на PR. T003 · [#31](https://github.com/alexander1221/CineCraft/issues/31) · [PR #32](https://github.com/alexander1221/CineCraft/pull/32). Обе строки T003 реализованы и [проверены локально](verification.md#t003). Переход к T004 после слияния.
+Каждая будущая задача реализации начинается с Issue и независимого ожидания. Вносить фактические результаты в verification.md с SHA, средой и ссылками на PR. T003 · [#31](https://github.com/alexander1221/CineCraft/issues/31) · [PR #32](https://github.com/alexander1221/CineCraft/pull/32). Обе строки T003 реализованы и [проверены локально](verification.md#t003). PR #32 слит в 9e45a55.
+
+T004 · [#33](https://github.com/alexander1221/CineCraft/issues/33) · [PR #34](https://github.com/alexander1221/CineCraft/pull/34). Мировые позы, проекции и маски [проверены в core](verification.md#t004). Перенос группы с двумя листьями остаётся в T005 после слияния.
 
 ## Расширение ADR-0006 · [US5](spec.md)
 
