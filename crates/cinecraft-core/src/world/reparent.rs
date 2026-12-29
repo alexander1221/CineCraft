@@ -155,9 +155,6 @@ mod tests {
                     ..pose
                 },
             ] {
-                if entries[index].0.parent_id == parent_id {
-                    return Ok(false);
-                }
                 let mut candidate = nodes;
                 candidate[2].1 = changed;
                 assert_eq!(
