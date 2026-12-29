@@ -10,10 +10,10 @@
 - Сетевая изоляция проверена на Linux. Установка на учебные ПК, утверждение конституции и выпуск требуют отдельных решений.
 - Обычный CI проверяет Linux и Windows. При приёмке этапа запусти `gh workflow run ci.yml --ref main -f milestone=true` на согласованном кандидате. Сверь SHA, результаты трёх ОС и приложи ссылку к сводной задаче.
 
-## v0.2 Scene Core · T003 на проверке
+## v0.2 Scene Core · T004 на проверке
 
 [Этап #28](https://github.com/alexander1221/CineCraft/issues/28) · [milestone v0.2](https://github.com/alexander1221/CineCraft/milestone/2) · [проектирование #29](https://github.com/alexander1221/CineCraft/issues/29) · [PR #30](https://github.com/alexander1221/CineCraft/pull/30). v0.1 закрыта.
 
 1. Владелец согласовал [SPEC-002](../specs/002-scene-core/spec.md) и ADR-0006–0009 в редакции fda44d1. [Лист согласования](../specs/002-scene-core/clarifications.md) фиксирует обязательства и предварительные пределы.
-2. PR #30 слит, [CI main 7ab8359](https://github.com/alexander1221/CineCraft/actions/runs/52376626909) прошёл. T003 · [#31](https://github.com/alexander1221/CineCraft/issues/31) · [PR #32](https://github.com/alexander1221/CineCraft/pull/32). Сверить CI и ревью. После ручного слияния сверить main и #28, открыть отдельную задачу T004 от актуальной main. Начать с M1, M3, M4, M6 и проверки пропуска масштаба по [плану](../specs/002-scene-core/tasks.md).
+2. PR #32 слит, [CI main 9e45a55](https://github.com/alexander1221/CineCraft/actions/runs/52630977737) прошёл. T004 · [#33](https://github.com/alexander1221/CineCraft/issues/33) · [PR #34](https://github.com/alexander1221/CineCraft/pull/34). Проверить CI и ревью. После ручного слияния сверить main и #28, открыть отдельную задачу T005 от актуальной main. Начать с M2, M6 и M7 по [плану](../specs/002-scene-core/tasks.md).
 3. До приёмки обязательны [M7, G11 и G13](../specs/002-scene-core/verification.md), исправление предельного v1 и сравнение поколений, регрессии SPEC-001 и эквивалентность CLI и MCP. Уточнения экспериментальных пределов обосновывать измерениями.

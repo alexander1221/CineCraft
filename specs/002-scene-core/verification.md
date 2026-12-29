@@ -1,6 +1,6 @@
 # Программа проверки SPEC-002
 
-**28 декабря 2026 года.** T002 завершена. [Согласование](clarifications.md) относится к редакции fda44d1 из PR #30. [CI этой редакции](https://github.com/alexander1221/CineCraft/actions/runs/52314298800) прошёл. Сквозные сценарии v0.2 остаются NOT_RUN. Локальные результаты core приведены в разделе [T003](#t003).
+**28 декабря 2026 года.** T002 завершена. [Согласование](clarifications.md) относится к редакции fda44d1 из PR #30. [CI этой редакции](https://github.com/alexander1221/CineCraft/actions/runs/52314298800) прошёл. Сквозные сценарии v0.2 остаются NOT_RUN. Локальные результаты core приведены в разделах [T003](#t003) и [T004](#t004).
 
 ## Проверка до реализации
 
@@ -120,3 +120,13 @@ python3 specs/002-scene-core/check-v1.py "$base/target/debug"
 - PASS G7. В трёх отдельных копиях [graph.rs](../../crates/cinecraft-core/src/graph.rs) через rustc --test запущен тот же набор. Сравнение числа поставленных в очередь вместо обработанных пропустило уровень 17, удаление итогового условия пропустило цикл, постоянный индекс 0 нарушил M5. Каждая подмена дала ожидаемый сбой.
 - PASS G4, G8. Зависимости и Cargo.lock не изменены. Успешны cargo fmt --all -- --check, cargo check --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings, cargo build --workspace --locked и cargo test --workspace --locked --offline (24/24).
 - PASS G5 для регрессии v0.1. PowerShell 7.7.1, `pwsh -NoProfile -File ./tools/quickstart.ps1` прошёл US1, README, validation, restart. Потребители нового графа и G11, G13, G14 остаются NOT_RUN до следующих задач. G10 и G12 к структуре без рендера неприменимы.
+
+## T004
+
+30 декабря 2026 · [#33](https://github.com/alexander1221/CineCraft/issues/33) · [PR #34](https://github.com/alexander1221/CineCraft/pull/34) · Linux x86_64, rustc 1.100.1, debug. База 9e45a55, реализация 6381e3c, итоговые тесты ea8cae8. FR/SC-002, 008 в core.
+
+- PASS G1, G2, G3, G9. [Эталоны](../../crates/cinecraft-core/tests/world.rs) 3b01de7 до реализации дали E0432. На ea8cae8 команда `cargo test --locked --offline -p cinecraft-core --test world` прошла 6/6. M1 и центры M6 совпали точно. На глубине 16 прямое применение смен знаков по осям в обратном порядке дало те же четыре точки без округления на малых двоичных дробях. M3 прошёл с bound(10⁻¹⁴). Знак, нули и сохранённый W сверены побитово. Неконечные данные и превышения локальных и мировых пределов отклонены. Внешнее ревью отдельно.
+- PASS G10. M4, три порядка M5 и полное перекрытие совпали с эталоном по каждому каналу. При смещении второй группы поза первой ветви сохранилась. Дополнительно проверены камера внутри, куб позади и [повёрнутая маска](mathematics.md#реализация-t004).
+- PASS G7 после усиления теста. В пяти отдельных копиях world.rs через rustc --test проверены потеря масштаба родителя, обратный порядок произведения, нормирование сохранённой позы, прямое вращение луча вместо обратного и исключающее ИЛИ. Второй дефект на оси Y давал тот же результат. Добавленная ось X различает +Y и −Y. Повторный прогон обнаружил 5/5.
+- PASS G4, G8. Cargo.lock и зависимости прежние. Успешны cargo fmt --all -- --check, cargo check --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings, cargo build --workspace --locked, cargo test --workspace --locked --offline (30/30).
+- PASS G5 для v0.1. PowerShell 7.7.1, `pwsh -NoProfile -File ./tools/quickstart.ps1` прошёл US1, README, validation, restart. Для v0.2 G11, G13, G14, M7 и сквозные сценарии остаются NOT_RUN. G12 неприменима к CPU Reference без GPU.
