@@ -71,10 +71,20 @@ fn g13_limits_and_atomic_growth() {
             fresh.open_project("v2.cinecraft").unwrap();
             fresh.edit(Reparent(&id, Some("A"), KeepLocal)).unwrap();
         } else {
-            assert_eq!(s.edit(AddGroup("retry", None)), Err(Validation("scene")));
+            assert_eq!(s.edit(AddGroup("R", None)), Err(Validation("scene")));
+            // null занимает на байт больше, чем "A". Сначала освободим место.
+            assert_eq!(
+                s.edit(Reparent(&id, None, KeepLocal)),
+                Err(Validation("scene"))
+            );
+            s.edit(SetLocal(
+                &id,
+                Transform::new([0.; 3], [0., 0., 0., 1.], 1.).unwrap(),
+            ))
+            .unwrap();
             s.edit(Reparent(&id, None, KeepLocal)).unwrap();
             s.edit(RemoveNode("A")).unwrap();
-            s.edit(AddGroup("retry", None)).unwrap();
+            s.edit(AddGroup("R", None)).unwrap();
         }
     }
 }
@@ -186,4 +196,132 @@ fn h4_h6_m6_sorted_canonical_copies() {
         Snapshot::V2(_)
     ));
     simple.edit(AddGroup("A", None)).unwrap();
+}
+
+#[test]
+fn shortest_focal_and_bitwise_reopen() {
+    let d = Dir::new("focal");
+    for (i, token) in [
+        "12e5",
+        "1e-8",
+        "18.000000000000004",
+        "1.7976931348623157e305",
+        "12345678901234567",
+        "1e100",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let base = V1.replace(":18}", &format!(":{token}}}"));
+        let text = base.replace("é", &format!("é{}", "y".repeat(65536 - base.len())));
+        d.input(&text);
+        let mut s = d.session();
+        s.open_project("in.cinecraft").unwrap();
+        let name = format!("{i}.cinecraft");
+        save(&mut s, &name);
+        let mut next = d.session();
+        next.open_project(&name).unwrap();
+        assert_eq!(
+            next.document()
+                .unwrap()
+                .current()
+                .camera()
+                .focal_mm
+                .to_bits(),
+            token.parse::<f64>().unwrap().to_bits()
+        );
+    }
+}
+
+#[test]
+fn m5_h6_files_and_history_are_independent() {
+    let d = Dir::new("M5");
+    let source = include_str!("../../../specs/002-scene-core/contracts/project.md")
+        .split("~~~json")
+        .last()
+        .unwrap()
+        .split("~~~")
+        .next()
+        .unwrap();
+    let mut fixture: serde_json::Value = serde_json::from_str(source).unwrap();
+    let mut reference = None;
+    for i in 0..3 {
+        let mut s = d.session();
+        let input = serde_json::to_string(&fixture).unwrap();
+        d.input(&input);
+        s.open_project("in.cinecraft").unwrap();
+        s.edit(RemoveNode("cube-2")).unwrap();
+        s.edit(Undo).unwrap();
+        let file = format!("copy{i}.cinecraft");
+        let png = format!("frame{i}.png");
+        save(&mut s, &file);
+        s.execute(Command::Render(png.clone())).unwrap();
+        let copy = d.read(&file);
+        let pixels = fs::read(d.0.join(&png)).unwrap();
+        if let Some((bytes, frame)) = &reference {
+            assert_eq!(bytes, &copy);
+            assert_eq!(frame, &pixels);
+        } else {
+            reference = Some((copy.clone(), pixels.clone()));
+        }
+        s.edit(Redo).unwrap();
+        s.edit(Undo).unwrap();
+        assert_eq!(copy, d.read(&file));
+        assert_eq!(pixels, fs::read(d.0.join(&png)).unwrap());
+        assert_eq!(d.read("in.cinecraft"), input);
+        let mut fresh = d.session();
+        fresh.open_project(&file).unwrap();
+        assert!(!fresh.document().unwrap().can_undo());
+        let Snapshot::V2(scene) = fresh.document().unwrap().current() else {
+            panic!()
+        };
+        let world = scene.world().unwrap();
+        assert_eq!(world.center_px("cube-2", 18.).unwrap(), Some([352., 164.]));
+        assert_eq!(
+            world
+                .render(18.)
+                .unwrap()
+                .iter()
+                .filter(|&&b| b == 255)
+                .count(),
+            34400 * 3
+        );
+        fs::remove_file(d.0.join(&png)).unwrap();
+        fs::remove_file(d.0.join(&file)).unwrap();
+        s.edit(Redo).unwrap();
+        s.edit(Undo).unwrap();
+        assert!(!d.0.join(&file).exists() && !d.0.join(&png).exists());
+        let nodes = fixture["nodes"].as_array_mut().unwrap();
+        if i == 0 {
+            nodes.reverse();
+        } else {
+            nodes.swap(1, 2);
+        }
+    }
+}
+
+#[test]
+fn reject_invalid_counts_before_open() {
+    let d = Dir::new("counts");
+    let mut s = d.session();
+    let mut fixture: serde_json::Value = serde_json::from_str(V2).unwrap();
+    let cube = fixture["nodes"][0].clone();
+    let group = fixture["nodes"][1].clone();
+    for (cubes, groups) in [(0, 1), (17, 1), (1, 127)] {
+        let mut nodes = vec![group.clone()];
+        for i in 1..groups {
+            let mut n = group.clone();
+            n["id"] = format!("g{i}").into();
+            nodes.push(n);
+        }
+        for i in 0..cubes {
+            let mut n = cube.clone();
+            n["id"] = format!("c{i}").into();
+            nodes.push(n);
+        }
+        fixture["nodes"] = nodes.into();
+        d.input(&fixture.to_string());
+        assert_eq!(s.open_project("in.cinecraft"), Err(Validation("scene")));
+        assert!(!s.has_document());
+    }
 }

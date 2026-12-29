@@ -3,7 +3,7 @@ pub use cinecraft_core::Scene;
 use cinecraft_core::{CoreError, HEIGHT, WIDTH};
 use history::{Document, Edit, Snapshot};
 mod project;
-pub use project::ProjectFileV1;
+pub use project::{ProjectFileV1, ProjectFileV2};
 
 use std::{
     fs::{self, File},
@@ -153,6 +153,21 @@ impl Session {
         self.document.as_mut().ok_or(AppError::State)?.edit(edit)
     }
 
+    /// Открывает обе версии в расширенном профиле. До успешной проверки
+    /// не создаёт документ, историю и резерв идентификаторов.
+    pub fn open_project(&mut self, file: &str) -> Res<()> {
+        self.load_project(file, project::Profile::SceneCore)
+    }
+
+    fn load_project(&mut self, file: &str, profile: project::Profile) -> Res<()> {
+        if self.has_document() {
+            return Err(AppError::State);
+        }
+        let snapshot = project::load(&path(&self.root, file, ".cinecraft")?, profile)?;
+        self.document = Some(Document::new(snapshot));
+        Ok(())
+    }
+
     pub fn query(&self, query: Query) -> Res<Inspection<'_>> {
         let scene = self.document()?.current().v1()?;
 
@@ -170,18 +185,13 @@ impl Session {
             Command::Create | Command::Open(_) if self.document.is_some() => Err(AppError::State),
             Command::Create => Ok(CommandResult::Scene(
                 self.document
-                    .insert(Document::new(Scene::control()))
+                    .insert(Document::new(Snapshot::V1(Scene::control())))
                     .current()
                     .v1()?,
             )),
             Command::Open(file) => {
-                let candidate = project::load(&path(&self.root, &file, ".cinecraft")?)?;
-                Ok(CommandResult::Scene(
-                    self.document
-                        .insert(Document::new(candidate))
-                        .current()
-                        .v1()?,
-                ))
+                self.load_project(&file, project::Profile::Legacy)?;
+                Ok(CommandResult::Scene(self.document()?.current().v1()?))
             }
             Command::SetFocal(value) => {
                 self.document()?.current().v1()?;
@@ -189,10 +199,9 @@ impl Session {
                 Ok(CommandResult::Scene(self.document()?.current().v1()?))
             }
             Command::Save(file) => {
-                let s = self.document()?.current().v1()?;
+                let snapshot = self.document()?.current();
                 let dest = path(&self.root, &file, ".cinecraft")?;
-                let data =
-                    serde_json::to_vec(&ProjectFileV1::from(s)).map_err(|_| invalid("scene"))?;
+                let data = project::encode(snapshot)?;
                 let publication = publish(&dest, &data)?;
                 Ok(CommandResult::Saved { file, publication })
             }
