@@ -20,7 +20,9 @@
 
 Каждая будущая задача реализации начинается с Issue и независимого ожидания. Вносить фактические результаты в verification.md с SHA, средой и ссылками на PR. T003 · [#31](https://github.com/alexander1221/CineCraft/issues/31) · [PR #32](https://github.com/alexander1221/CineCraft/pull/32). Обе строки T003 реализованы и [проверены локально](verification.md#t003). PR #32 слит в 9e45a55.
 
-T004 · [#33](https://github.com/alexander1221/CineCraft/issues/33) · [PR #34](https://github.com/alexander1221/CineCraft/pull/34). Мировые позы, проекции и маски [проверены в core](verification.md#t004). Перенос группы с двумя листьями остаётся в T005 после слияния.
+T004 · [#33](https://github.com/alexander1221/CineCraft/issues/33) · [PR #34](https://github.com/alexander1221/CineCraft/pull/34). Мировые позы, проекции и маски [проверены в core](verification.md#t004). PR #34 слит в d3e9dbf.
+
+T005 · [#35](https://github.com/alexander1221/CineCraft/issues/35) · [PR #36](https://github.com/alexander1221/CineCraft/pull/36). Обе стратегии, перенос группы с двумя листьями и M7 [проверены в core](verification.md#t005). После слияния перейти к T006.
 
 ## Расширение ADR-0006 · [US5](spec.md)
 

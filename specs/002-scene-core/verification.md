@@ -1,6 +1,6 @@
 # Программа проверки SPEC-002
 
-**28 декабря 2026 года.** T002 завершена. [Согласование](clarifications.md) относится к редакции fda44d1 из PR #30. [CI этой редакции](https://github.com/alexander1221/CineCraft/actions/runs/52314298800) прошёл. Сквозные сценарии v0.2 остаются NOT_RUN. Локальные результаты core приведены в разделах [T003](#t003) и [T004](#t004).
+**28 декабря 2026 года.** T002 завершена. [Согласование](clarifications.md) относится к редакции fda44d1 из PR #30. [CI этой редакции](https://github.com/alexander1221/CineCraft/actions/runs/52314298800) прошёл. Сквозные сценарии v0.2 остаются NOT_RUN. Локальные результаты core приведены в разделах [T003](#t003) и [T004](#t004), [T005](#t005).
 
 ## Проверка до реализации
 
@@ -129,4 +129,27 @@ python3 specs/002-scene-core/check-v1.py "$base/target/debug"
 - PASS G10. M4, три порядка M5 и полное перекрытие совпали с эталоном по каждому каналу. При смещении второй группы поза первой ветви сохранилась. Дополнительно проверены камера внутри, куб позади и [повёрнутая маска](mathematics.md#реализация-t004).
 - PASS G7 после усиления теста. В пяти отдельных копиях world.rs через rustc --test проверены потеря масштаба родителя, обратный порядок произведения, нормирование сохранённой позы, прямое вращение луча вместо обратного и исключающее ИЛИ. Второй дефект на оси Y давал тот же результат. Добавленная ось X различает +Y и −Y. Повторный прогон обнаружил 5/5.
 - PASS G4, G8. Cargo.lock и зависимости прежние. Успешны cargo fmt --all -- --check, cargo check --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings, cargo build --workspace --locked, cargo test --workspace --locked --offline (30/30).
-- PASS G5 для v0.1. PowerShell 7.7.1, `pwsh -NoProfile -File ./tools/quickstart.ps1` прошёл US1, README, validation, restart. Для v0.2 G11, G13, G14, M7 и сквозные сценарии остаются NOT_RUN. G12 неприменима к CPU Reference без GPU.
+- PASS G5 для v0.1. PowerShell 7.7.1, `pwsh -NoProfile -File ./tools/quickstart.ps1` прошёл US1, README, validation, restart. Для v0.2 G11, G13, G14, M7 через интерфейсы и сквозные сценарии остаются NOT_RUN. G12 неприменима к CPU Reference без GPU.
+
+## T005
+
+30 декабря 2026 · [#35](https://github.com/alexander1221/CineCraft/issues/35) · [PR #36](https://github.com/alexander1221/CineCraft/pull/36) · Linux x86_64, Rust 1.100.1, debug, Python 3.14.4. База d3e9dbf, эталоны b7eb56c, проверенный код 30f6142. FR/SC-003, 004, 008 в core.
+
+- PASS G1, G3, G9. [Интеграционные тесты](../../crates/cinecraft-core/tests/reparent.rs) до реализации дали E0432. После реализации M2 и M6 совпали с bound(0) для двоичных примеров. Проверены перенос и отсоединение, прежняя связь, независимая ветвь, неизвестный ID, самоссылка, цикл, родитель-куб, камера, глубины 16/17, локальные и мировые пределы. Отказы сохранили записи. Ошибка второго потомка по переносу или масштабу 2⁻³⁰ прошла, 2⁻²⁹ отклонена.
+- PASS G2 для [матричной проверки](mathematics.md#реализация-t005). Независимое ревью PR отдельно. Из корня в Bash выполнить команды ниже. Столбцы выходного файла содержат номер серии, шаг, максимум изменения за шаг, отклонение от начала и расхождение с world. Единицы — метры. Предел 10⁻⁹ для шага предварительный, для сравнения world здесь использован тот же порог. Накопление наблюдается отдельно.
+
+~~~sh
+set -o pipefail
+cargo run --offline --locked -p cinecraft-core --example m7 | python3 specs/002-scene-core/check-core-m7.py > target/m7-errors.txt
+~~~
+
+| Серия, масштабы | Шаг, максимум | От начала, максимум | Расхождение с world, максимум |
+|---|---:|---:|---:|
+| 0 · 1/1024 | 4,529248e-13 | 4,529257e-13 | 1,245134e-12 |
+| 1 · 1 | 4,254249e-15 | 5,787978e-15 | 2,954118e-15 |
+| 2 · 1024 | 4,356351e-12 | 5,926889e-12 | 3,025017e-12 |
+| 3 · XYZ, 2 и 1/2 | 1,520033e-14 | 1,827323e-14 | 7,209644e-15 |
+
+- PASS G7. В изолированных копиях через rustc --test обнаружены обратный порядок произведения, запись только связи, обрезка масштаба, проверка только первого узла и только начала координат. Обрезку первоначально скрывал отказ на этапе сравнения мира. Добавлена отдельная проверка relative.
+- PASS G4, G8. Cargo.lock и зависимости не менялись. Успешны cargo fmt --all -- --check, cargo check --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings, cargo build --workspace --locked, cargo test --workspace --locked --offline (38/38).
+- PASS G5 для v0.1. PowerShell 7.7.1, pwsh -NoProfile -File ./tools/quickstart.ps1 прошёл US1, README, validation, restart. Для T005 не менялись рендер и GPU (G10, G12). История, резерв, G11, G13, G14 и M7 через CLI и MCP остаются NOT_RUN.
