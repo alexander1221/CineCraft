@@ -99,6 +99,18 @@ fn check_preserved(before: &World<'_>, after: &World<'_>) -> Result<(), WorldErr
 mod tests {
     use super::*;
     use crate::graph::Kind;
+
+    #[test]
+    fn inverse_rejects_out_of_range_before_world_comparison() {
+        let pose = |s| Transform::new([0.; 3], [0., 0., 0., 1.], s).unwrap();
+        for (world, parent) in [(2., 1. / 1024.), (0.5, 1024.)] {
+            assert_eq!(
+                relative(pose(world), pose(parent)),
+                Err(WorldError::InvalidTransform)
+            );
+        }
+    }
+
     #[test]
     fn check_last_child_and_basis() {
         let pose = Transform::new([0.; 3], [0., 0., 0., 1.], 1.).unwrap();
