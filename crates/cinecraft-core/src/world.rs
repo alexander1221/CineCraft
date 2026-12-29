@@ -3,6 +3,8 @@
 use super::{CoreError, SENSOR_MM, camera_scale, hits_cube, project, sample_frame};
 use crate::graph::{Graph, GraphError, Kind, Node};
 use std::collections::BTreeMap;
+mod reparent;
+pub use reparent::{ReparentMode, reparent};
 
 type Vec3 = [f64; 3];
 type Quat = [f64; 4];

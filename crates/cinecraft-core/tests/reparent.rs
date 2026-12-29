@@ -174,3 +174,62 @@ fn m6_limits_are_not_clamped() {
     );
     assert_eq!(n, old);
 }
+
+#[test]
+fn cube_follows_only_new_parent() {
+    let mut nodes = scene();
+    reparent("cam", &mut nodes, "u", Some("B"), KeepWorld).unwrap();
+    let before = World::build("cam", &nodes).unwrap();
+    assert_eq!(before.get("u").unwrap().translation(), [1., 4., -4.]);
+    nodes[4].1 = Transform::new([4., 2., -5.], [0., 0., 1., 0.], 2.).unwrap();
+    let after = World::build("cam", &nodes).unwrap();
+    assert_eq!(after.get("u").unwrap().translation(), [2., 4., -4.]);
+    for id in ["A", "G", "v"] {
+        assert_eq!(before.get(id), after.get(id));
+    }
+}
+
+#[test]
+fn reject_depth_17_when_only_leaf_exceeds_limit() {
+    let ids: Vec<_> = (0..15).map(|i| i.to_string()).collect();
+    let mut nodes = Vec::new();
+    let unit = pose([0.; 3], 1.);
+    for (i, id) in ids.iter().enumerate() {
+        nodes.push((
+            Node {
+                id,
+                kind: Group,
+                parent_id: i.checked_sub(1).map(|j| ids[j].as_str()),
+            },
+            unit,
+        ));
+    }
+    nodes.push((
+        Node {
+            id: "G",
+            kind: Group,
+            parent_id: None,
+        },
+        unit,
+    ));
+    nodes.push((
+        Node {
+            id: "leaf",
+            kind: Cube,
+            parent_id: Some("G"),
+        },
+        unit,
+    ));
+    for mode in [KeepLocal, KeepWorld] {
+        let mut candidate = nodes.clone();
+        assert_eq!(
+            reparent("cam", &mut candidate, "G", Some("14"), mode),
+            Err(Graph(InvalidParent))
+        );
+        assert_eq!(candidate, nodes);
+        assert_eq!(
+            reparent("cam", &mut candidate, "G", Some("13"), mode),
+            Ok(true)
+        );
+    }
+}
