@@ -158,3 +158,36 @@ fn limits_include_camera() {
         }
     }
 }
+
+#[test]
+fn compare_with_parent_chains() {
+    // Четыре группы и куб. У каждого шесть вариантов, включая корень.
+    let ids = ["A", "B", "C", "D", "leaf"];
+    for mut code in 0..6_usize.pow(5) {
+        let parents = ids.map(|_| {
+            let digit = code % 6;
+            code /= 6;
+            digit
+        });
+        let valid = (0..5).all(|mut current| {
+            let mut seen = [false; 5];
+            loop {
+                if seen[current] {
+                    return false;
+                }
+                seen[current] = true;
+                match parents[current] {
+                    5 => return true,
+                    4 => return false,
+                    next => current = next,
+                }
+            }
+        });
+        let nodes = std::array::from_fn::<_, 5, _>(|i| Node {
+            id: ids[i],
+            kind: if i == 4 { Cube } else { Group },
+            parent_id: ids.get(parents[i]).copied(),
+        });
+        assert_eq!(Graph::build("cam", &nodes).is_ok(), valid, "{parents:?}");
+    }
+}
