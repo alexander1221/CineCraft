@@ -13,6 +13,14 @@ pub struct Camera {
     pub focal_mm: f64,
 }
 
+impl Camera {
+    pub fn set_focal(&mut self, value: f64) -> Result<(), CoreError> {
+        check_focal(value, self.sensor_mm[0])?;
+        self.focal_mm = value;
+        Ok(())
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Cube {
     pub id: String,
@@ -21,7 +29,7 @@ pub struct Cube {
 }
 
 /// Проверенная сцена. Параметры доступны только для чтения вне модели.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Scene {
     camera: Camera,
     cube: Cube,
@@ -69,9 +77,7 @@ impl Scene {
     }
 
     pub fn set_focal(&mut self, value: f64) -> Result<(), CoreError> {
-        check_focal(value, self.camera.sensor_mm[0])?;
-        self.camera.focal_mm = value;
-        Ok(())
+        self.camera.set_focal(value)
     }
 
     fn camera_space_center(&self) -> [f64; 3] {

@@ -10,10 +10,10 @@
 - Сетевая изоляция проверена на Linux. Установка на учебные ПК, утверждение конституции и выпуск требуют отдельных решений.
 - Обычный CI проверяет Linux и Windows. При приёмке этапа запусти `gh workflow run ci.yml --ref main -f milestone=true` на согласованном кандидате. Сверь SHA, результаты трёх ОС и приложи ссылку к сводной задаче.
 
-## v0.2 Scene Core · T005 на проверке
+## v0.2 Scene Core · T006 на проверке
 
 [Этап #28](https://github.com/alexander1221/CineCraft/issues/28) · [milestone v0.2](https://github.com/alexander1221/CineCraft/milestone/2) · [проектирование #29](https://github.com/alexander1221/CineCraft/issues/29) · [PR #30](https://github.com/alexander1221/CineCraft/pull/30). v0.1 закрыта.
 
 1. Владелец согласовал [SPEC-002](../specs/002-scene-core/spec.md) и ADR-0006–0009 в редакции fda44d1. [Лист согласования](../specs/002-scene-core/clarifications.md) фиксирует обязательства и предварительные пределы.
-2. PR #34 слит, [CI main d3e9dbf](https://github.com/alexander1221/CineCraft/actions/runs/52634082457) прошёл. T005 · [#35](https://github.com/alexander1221/CineCraft/issues/35) · [PR #36](https://github.com/alexander1221/CineCraft/pull/36). Проверить CI и ревью. После ручного слияния сверить main и #28, открыть отдельную задачу T006 от актуальной main. Начать с независимых H1–H5, вытеснения, отсечения Redo и резерва ID по [плану](../specs/002-scene-core/tasks.md).
+2. PR #36 слит, [CI main abaf931](https://github.com/alexander1221/CineCraft/actions/runs/52636895416) прошёл. T006 · [#37](https://github.com/alexander1221/CineCraft/issues/37) · [PR #38](https://github.com/alexander1221/CineCraft/pull/38). Проверить CI и ревью. После ручного слияния сверить main и #28, открыть отдельную задачу T007 от актуальной main. Начать с G13, предельного v1 в 65 536 байт, H4 и H6 по [плану](../specs/002-scene-core/tasks.md).
 3. До приёмки обязательны [M7, G11 и G13](../specs/002-scene-core/verification.md), исправление предельного v1 и сравнение поколений, регрессии SPEC-001 и эквивалентность CLI и MCP. Уточнения экспериментальных пределов обосновывать измерениями.
