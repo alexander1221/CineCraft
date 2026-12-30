@@ -6,7 +6,7 @@
   [Перекрёстная сверка](verification.md#сверка-решений) ADR-0001–0009, SPEC-001 и SPEC-002. Выполнена базовая часть G13 на 9b34e76.
 - [x] T002 Владелец согласовал ADR-0006–0009 и SPEC-002 в редакции fda44d1. [Решение и условия приёмки](clarifications.md) · [PR #30](https://github.com/alexander1221/CineCraft/pull/30).
 
-## Последовательность после проверок и слияния PR #30
+## Последовательность работ после PR #30
 
 | Задача | Зависит от | Сначала проверка | Затем изменение | Связь |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@
 | T008 | T007 | Схемы обоих профилей, флаги H4, одинаковые коды отказов | Общие операции CLI и MCP в adapters | US1–5 · FR/SC-007 |
 | T009 | T008 | Независимый прогон, G13 с двумя поколениями, мутации, чистая сборка | Собрать отчёт и проверить регрессии v0.1 | US1–5 · FR/SC-001–008 |
 
-Каждая будущая задача реализации начинается с Issue и независимого ожидания. Вносить фактические результаты в verification.md с SHA, средой и ссылками на PR. T003 · [#31](https://github.com/alexander1221/CineCraft/issues/31) · [PR #32](https://github.com/alexander1221/CineCraft/pull/32). Обе строки T003 реализованы и [проверены локально](verification.md#t003). PR #32 слит в 9e45a55.
+Каждая задача реализации начинается с Issue и независимого ожидания. Вносить фактические результаты в verification.md с SHA, средой и ссылками на PR. T003 · [#31](https://github.com/alexander1221/CineCraft/issues/31) · [PR #32](https://github.com/alexander1221/CineCraft/pull/32). Обе строки T003 реализованы и [проверены локально](verification.md#t003). PR #32 слит в 9e45a55.
 
 T004 · [#33](https://github.com/alexander1221/CineCraft/issues/33) · [PR #34](https://github.com/alexander1221/CineCraft/pull/34). Мировые позы, проекции и маски [проверены в core](verification.md#t004). PR #34 слит в d3e9dbf.
 
@@ -28,7 +28,7 @@ T006 · [#37](https://github.com/alexander1221/CineCraft/issues/37) · [PR #38](
 
 T007 · [#39](https://github.com/alexander1221/CineCraft/issues/39) · [PR #40](https://github.com/alexander1221/CineCraft/pull/40). [Проверены](verification.md#t007) оба формата в app и совместимость обычных CLI и MCP. PR #40 слит в d7be996.
 
-T008 · [#41](https://github.com/alexander1221/CineCraft/issues/41) · [PR #42](https://github.com/alexander1221/CineCraft/pull/42). [Проверены](verification.md#t008) схемы 6/13, история H4, обмен v2, M4, M5 и G13 в обоих профилях. После слияния перейти к T009.
+T008 · [#41](https://github.com/alexander1221/CineCraft/issues/41) · [PR #42](https://github.com/alexander1221/CineCraft/pull/42). [Проверены](verification.md#t008) схемы 6/13, история H4, обмен v2, M4, M5 и G13 в обоих профилях. Слита через PR #42.
 
 ## Расширение ADR-0006 · [US5](spec.md)
 
@@ -44,4 +44,4 @@ T008 · [#41](https://github.com/alexander1221/CineCraft/issues/41) · [PR #42](
 
 
 - [x] T008 слита в main коммитом 8d7148f. CI PR #42 прошёл.
-- [ ] T009 · [#43](https://github.com/alexander1221/CineCraft/issues/43) · [протокол](acceptance/report.md). Завершить независимую проверку и milestone до принятия версии.
+- [x] T009 · [#43](https://github.com/alexander1221/CineCraft/issues/43) · [протокол](acceptance/report.md). Техническая и архитектурная приёмка PASS в пределах SPEC-002. Приняты повтор G1, дополнительная проверка G7 и бюджеты G11 на измеренной конфигурации. G12 N/A. [PR #44](https://github.com/alexander1221/CineCraft/pull/44) фиксирует интеграцию и проверки окончательного SHA.

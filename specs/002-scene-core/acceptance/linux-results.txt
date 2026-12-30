@@ -1,0 +1,110 @@
+Linux x86_64 | 02a3788a8f8fdc31cb7d35093af8939ff9f0644d | rustc 1.100.1 | Python 3.14.4
+
+functional.py
+cli M12 PASS 24
+cli M3 PASS 46
+PNG metadata [b'IHDR', b'IDAT', b'IEND']
+PNG metadata [b'IHDR', b'IDAT', b'IEND']
+PNG metadata [b'IHDR', b'IDAT', b'IEND']
+PNG metadata [b'IHDR', b'IDAT', b'IEND']
+PNG metadata [b'IHDR', b'IDAT', b'IEND']
+cli M4H6 PASS 106
+PNG metadata [b'IHDR', b'IDAT', b'IEND']
+cli M5 PASS 166
+cli M5_world PASS 170
+cli H1 PASS 216
+cli H2 PASS 334
+cli H3 PASS 804
+cli H4 PASS 841
+cli H5 PASS 1685
+cli limits PASS 1779
+mcp M12 PASS 1803
+mcp M3 PASS 1825
+mcp M4H6 PASS 1885
+mcp M5 PASS 1945
+mcp M5_world PASS 1949
+mcp H1 PASS 1995
+mcp H2 PASS 2113
+mcp H3 PASS 2583
+mcp H4 PASS 2620
+mcp H5 PASS 3464
+mcp limits PASS 3558
+
+boundaries.py
+8203 PASS
+
+compat.py
+cli 145 old 161
+cli 145 new 145
+cli 65536 old 65552
+cli 65536 new 65536
+mcp 145 old 161
+mcp 145 new 145
+mcp 65536 old 65552
+mcp 65536 new 65536
+
+numeric.py
+cli exact OK
+cli limits OK
+cli 0.0009765625 1000 4.5292482250E-13 4.5292566585E-13 1.2451343040E-12
+cli 0.0009765625 1001 4.5292482250E-13 4.5292566585E-13 1.2451343040E-12
+cli 1 1000 4.2542493021E-15 5.7879778596E-15 2.9541181053E-15
+cli 1 1001 4.2542493021E-15 5.7879778596E-15 2.9541181053E-15
+cli 1024 1000 4.3563512853E-12 5.9268893282E-12 3.0250169399E-12
+cli 1024 1001 4.3563512853E-12 5.9268893282E-12 3.0250169399E-12
+cli XYZ 1000 1.5200334088E-14 1.8273232522E-14 7.2096440898E-15
+cli XYZ 1001 1.5200334088E-14 1.8273232522E-14 7.2096440898E-15
+mcp exact OK
+mcp limits OK
+mcp 0.0009765625 1000 4.5292482250E-13 4.5292566585E-13 1.2451343040E-12
+mcp 0.0009765625 1001 4.5292482250E-13 4.5292566585E-13 1.2451343040E-12
+mcp 1 1000 4.2542493021E-15 5.7879778596E-15 2.9541181053E-15
+mcp 1 1001 4.2542493021E-15 5.7879778596E-15 2.9541181053E-15
+mcp 1024 1000 4.3563512853E-12 5.9268893282E-12 3.0250169399E-12
+mcp 1024 1001 4.3563512853E-12 5.9268893282E-12 3.0250169399E-12
+mcp XYZ 1000 1.5200334088E-14 1.8273232522E-14 7.2096440898E-15
+mcp XYZ 1001 1.5200334088E-14 1.8273232522E-14 7.2096440898E-15
+
+G7 | name | Rust suite | exit (101 expected for mutants) | failed tests | external probes (assertion expected on mutants)
+PASS | base | graph | 0 | - | cli.H2,mcp.H2,cli.H3,mcp.H3,cli.H4,mcp.H4,cli.H5,mcp.H5,cli.M12,mcp.M12,cli.M4H6,mcp.M4H6,cli.M5,mcp.M5,cli.M5_world,mcp.M5_world,cli.exact,mcp.exact
+PASS | base | world | 0 | - | -
+PASS | base | reparent | 0 | - | -
+PASS | base | lib | 0 | - | -
+PASS | base | history | 0 | - | -
+PASS | base | project_versions | 0 | - | -
+PASS | base | scene_core | 0 | - | -
+PASS | queued | graph | 101 | depth_includes_root_and_leaf | -
+PASS | cycle | graph | 101 | invalid_components,compare_with_parent_chains,depth_includes_root_and_leaf | -
+PASS | zero_index | graph | 101 | identity,m5_all_orders | -
+PASS | scale | world | 101 | depth_16_alternating_scales_and_axes,m1_m6_parent_scale_basis_and_descendants | cli.M12,mcp.M12
+PASS | product | world | 101 | m1_m6_parent_scale_basis_and_descendants | cli.exact,mcp.exact
+PASS | normalize | world | 101 | m3_m6_sign_and_working_copy | -
+PASS | ray_forward | world | 101 | rotated_scaled_cube_and_positive_rays | -
+PASS | xor | world | 101 | m4_m5_union_and_independent_branches | cli.M5,mcp.M5
+PASS | ray_origin | world | 101 | m4_m5_union_and_independent_branches,rotated_scaled_cube_and_positive_rays | cli.M4H6,mcp.M4H6
+PASS | position | world | 101 | m1_m6_parent_scale_basis_and_descendants,depth_16_alternating_scales_and_axes,m4_m5_union_and_independent_branches | cli.M5_world,mcp.M5_world
+PASS | inverse_product | reparent | 101 | cube_follows_only_new_parent,m2_m6_exact_subtree | -
+PASS | link_only | reparent | 101 | cube_follows_only_new_parent,m2_m6_exact_subtree,m6_limits_are_not_clamped | -
+PASS | clamp | lib | 101 | world::reparent::tests::inverse_rejects_out_of_range_before_world_comparison | -
+PASS | first | lib | 101 | world::reparent::tests::check_last_child_and_basis | -
+PASS | origin | lib | 101 | world::reparent::tests::check_last_child_and_basis | -
+PASS | evict | history | 101 | h3_evict_only_after_truncation | cli.H3,mcp.H3
+PASS | redo_loss | history | 101 | h1_h4_no_op_and_failure_preserve_redo,reservation_survives_undo_eviction_and_exhaustion,h1_failed_world_preserves_both_directions,h5_repeated_snapshots_preserve_bits,h2_delete_restore_and_branch | cli.H4,mcp.H4
+PASS | undo_id | history | 101 | reservation_survives_undo_eviction_and_exhaustion,h1_h4_no_op_and_failure_preserve_redo | cli.H2,mcp.H2
+PASS | delete_id | history | 101 | failed_add_does_not_consume_id,h2_delete_restore_and_branch,reservation_survives_undo_eviction_and_exhaustion | cli.H2,mcp.H2
+PASS | reserve | history | 101 | failed_add_does_not_consume_id | -
+PASS | parent | history | 101 | h2_delete_restore_and_branch | cli.H2,mcp.H2
+PASS | inverse_undo | history | 101 | h5_repeated_snapshots_preserve_bits | cli.H5,mcp.H5
+PASS | png | history | 101 | h4_open_and_publication_are_outside_history | cli.M4H6,mcp.M4H6
+PASS | size | project_versions | 101 | g13_limits_and_atomic_growth | -
+PASS | id128 | project_versions | 101 | g13_limits_and_atomic_growth | -
+PASS | history_file | project_versions | 101 | h4_h6_m6_sorted_canonical_copies,g13_limits_and_atomic_growth,m5_h6_files_and_history_are_independent | -
+PASS | normalize_read | project_versions | 101 | h4_h6_m6_sorted_canonical_copies | -
+PASS | float | project_versions | 101 | shortest_focal_and_bitwise_reopen,g13_limits_and_atomic_growth | -
+PASS | redo_false | scene_core | 101 | h4_flags_and_diagnostics | -
+PASS | keep_local | scene_core | 101 | precedence_and_world | cli.M12,mcp.M12
+PASS | schema | scene_core | 101 | profiles_and_schemas | -
+PASS | projection | scene_core | 101 | precedence_and_world | -
+PASS | redo | scene_core | 101 | rejected_poses_do_not_consume_id_or_clear_redo,h4_flags_and_diagnostics | -
+PASS | base | world | 0 | - | cli.M5_world,mcp.M5_world
+PASS | position_world | world | 101 | depth_16_alternating_scales_and_axes,m1_m6_parent_scale_basis_and_descendants,m4_m5_union_and_independent_branches | cli.M5_world,mcp.M5_world

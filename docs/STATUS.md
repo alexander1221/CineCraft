@@ -1,6 +1,6 @@
 # Откуда продолжить
 
-Указатель на 30 декабря 2026 года. Сверяй состояние [milestone v0.1 Foundation](https://github.com/alexander1221/CineCraft/milestone/1), [сводной задачи #3](https://github.com/alexander1221/CineCraft/issues/3) и открытых PR с GitHub.
+Указатель на 30 декабря 2026 года. Сверяй состояние [milestone v0.2 Scene Core](https://github.com/alexander1221/CineCraft/milestone/2), [сводной задачи #28](https://github.com/alexander1221/CineCraft/issues/28) и открытых PR с GitHub.
 
 ## Приёмка v0.1 Foundation
 
@@ -10,10 +10,11 @@
 - Сетевая изоляция проверена на Linux. Установка на учебные ПК, утверждение конституции и выпуск требуют отдельных решений.
 - Обычный CI проверяет Linux и Windows. При приёмке этапа запусти `gh workflow run ci.yml --ref main -f milestone=true` на согласованном кандидате. Сверь SHA, результаты трёх ОС и приложи ссылку к сводной задаче.
 
-## v0.2 Scene Core · T009 в работе
+## v0.2 Scene Core · приёмка SPEC-002
 
 [Этап #28](https://github.com/alexander1221/CineCraft/issues/28) · [milestone v0.2](https://github.com/alexander1221/CineCraft/milestone/2) · [проектирование #29](https://github.com/alexander1221/CineCraft/issues/29) · [PR #30](https://github.com/alexander1221/CineCraft/pull/30). v0.1 закрыта.
 
 1. Владелец согласовал [SPEC-002](../specs/002-scene-core/spec.md) и ADR-0006–0009 в редакции fda44d1. [Лист согласования](../specs/002-scene-core/clarifications.md) фиксирует обязательства и предварительные пределы.
 2. T001–T008 слиты. [PR #42](https://github.com/alexander1221/CineCraft/pull/42) · [CI ветки](https://github.com/alexander1221/CineCraft/actions/runs/52641852255) · main 8d7148f.
-3. [T009 #43](https://github.com/alexander1221/CineCraft/issues/43) · [протокол](../specs/002-scene-core/acceptance/report.md). Бюджеты G11 согласованы до измерений. Версия не принята. Сверить полный клон, независимость эталонов, Linux-прогон и результаты milestone на трёх ОС для проверяемого SHA.
+3. [T009 #43](https://github.com/alexander1221/CineCraft/issues/43) · [PR #44](https://github.com/alexander1221/CineCraft/pull/44) · [итоговый отчёт](../specs/002-scene-core/acceptance/report.md). Техническое и архитектурное принятие PASS для SPEC-002. G1 принят после повтора, G7 дополнен проверкой мировых поз групп. Бюджеты G11 подтверждены на одной конфигурации Windows. G12 N/A.
+4. [Milestone второй сессии](https://github.com/alexander1221/CineCraft/actions/runs/52648607233) относится к 0f04c8e. Точные SHA финального PR и main и соответствующие результаты CI следует сверять по [#28](https://github.com/alexander1221/CineCraft/issues/28). Публикация релиза, тег и бинарные файлы требуют отдельного решения владельца.
