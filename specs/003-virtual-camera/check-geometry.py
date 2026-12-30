@@ -1,5 +1,8 @@
 """Check SPEC-003 draft examples with exact similar triangles, without CineCraft."""
 
+import math
+import sys
+from decimal import Decimal as D, localcontext
 from fractions import Fraction as F
 
 
@@ -37,4 +40,81 @@ assert project((3, 0, F(-5, 2)), pitch, 18) == (704, 180)
 # Pixel (639,179) intersects the interior at depth 11/4.
 assert F(5, 2) < F(639, 2) * pitch * F(11, 4) / 18 < F(7, 2)
 assert F(1, 2) * pitch * F(11, 4) / 18 < F(1, 2)
-print("C1-C7 arithmetic PASS")
+
+# C8 and the two limits of each crop branch.
+
+assert project(point, F(24, 640), 18) == (368, 156)
+assert (480 // 2)**2 == 57600
+for height in (math.nextafter(20.25, 0), 20.25, math.nextafter(20.25, math.inf)):
+    assert (F(height) / 360 < F(36, 640)) == (height < 20.25)
+assert min(F(1000, 640), F(1, 360)) * 640 == F(16, 9)
+
+
+def angular_degrees(x):
+    # Independent high precision check by a reduced alternating series.
+    def atan(y):
+        z = y / (1 + (1 + y*y).sqrt())
+        return 2 * sum((-1)**k * z**(2*k+1) / (2*k+1) for k in range(120))
+    with localcontext() as ctx:
+        ctx.prec = 70
+        pi = 16 * atan(D(1)/5) - 4 * atan(D(1)/239)
+        return 360 * atan(D(x.numerator)/x.denominator) / pi
+
+
+for focal in [320, 640, 480]:
+    angles = [angular_degrees(F(a, focal)) for a in [320, 180]]
+    print(focal, *(format(v, '.15f') for v in angles))
+    for a, angle in zip([320, 180], angles):
+        assert abs(D(math.degrees(2 * math.atan(a / focal))) - angle) < D('6e-14')
+
+# C5/C9. For each column intersect the depth interval with the X slab.
+# At the smallest such depth the symmetric interval along Y is widest.
+def columns(offset, depth):
+    heights = []
+    for i in range(640):
+        left = F(639 - 2*i, 640)
+        if left <= 0:
+            heights.append(0)
+            continue
+        lo = max(depth - F(1, 2), (offset - F(1, 2)) / left)
+        hi = min(depth + F(1, 2), (offset + F(1, 2)) / left)
+        heights.append(0 if lo > hi else 2 * min(180, int(160 / lo + F(1, 2))))
+    return heights
+
+
+for offset in (F(1, 2), F(3, 2)):
+    near, far = [columns(offset, d) for d in (F(5, 2), F(5))]
+    extra = sum(max(0, b-a) for a, b in zip(near, far))
+    assert (extra > 0) == (offset == F(3, 2))
+    print("offset", offset, "near", sum(near), "far only", extra, "union", sum(near)+extra)
+assert [project((F(-3, 2), 0, -d), pitch, 18)[0] for d in (F(5, 2), 5)] == [128, 224]
+
+# C10. Columns of the rational rotation for q = (1,2,2,4)/5.
+axes = [(9, 20, -12), (-12, 15, 16), (20, 0, 15)]
+for i, a in enumerate(axes):
+    for j, b in enumerate(axes):
+        assert sum(x*y for x,y in zip(a,b)) == (625 if i == j else 0)
+world = tuple(sum(F(a[i], 25)*v for a,v in zip(axes, point)) for i in range(3))
+print("C10 rotated point", *world)
+assert tuple(sum(F(x, 25)*v for x,v in zip(a,world)) for a in axes) == point
+
+# B-02 to B-04. Arithmetic counterexamples, no product under test.
+c = -0.4677734375
+tangent = (c + .5) / 5.5
+assert tangent == 1.875 / 320
+assert (math.nextafter(c, -math.inf)+.5)/5.5 < tangent < (math.nextafter(c, math.inf)+.5)/5.5
+assert (c + .5) / (5.5/320) < 1.875
+tiny = 2.0**-1074
+assert 640*.028125/36 == .5 and .5*tiny/tiny == 0
+assert F(320) + F(1, 2)*F(tiny)/F(tiny) == F(641, 2)
+assert math.isinf(2.0**1016 * 1024) and F(2**1016)*1024/1024 == 2**1016
+assert F(320)/F(tiny) > F(sys.float_info.max)
+
+# R1, isolating dimension, area and ratio.
+assert 4096 * 2048 == 8388608 < 4096 * 2049
+assert 4097 * 1 < 8388608
+assert F(32,18) == F(16,9) != F(178,100)
+assert F(641,359) != F(16,9)
+u, v = project(point, pitch/2, 18)
+assert (u + 320, v + 180) == (2*352, 2*164)
+print("C1-C10 selected arithmetic, B-02-B-04, R1 PASS")
