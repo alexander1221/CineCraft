@@ -18,3 +18,9 @@
 2. T001–T008 слиты. [PR #42](https://github.com/alexander1221/CineCraft/pull/42) · [CI ветки](https://github.com/alexander1221/CineCraft/actions/runs/52641852255) · main 8d7148f.
 3. [T009 #43](https://github.com/alexander1221/CineCraft/issues/43) · [PR #44](https://github.com/alexander1221/CineCraft/pull/44) · [итоговый отчёт](../specs/002-scene-core/acceptance/report.md). Техническое и архитектурное принятие PASS для SPEC-002. G1 принят после повтора, G7 дополнен проверкой мировых поз групп. Бюджеты G11 подтверждены на одной конфигурации Windows. G12 N/A.
 4. [Milestone второй сессии](https://github.com/alexander1221/CineCraft/actions/runs/52648607233) относится к 0f04c8e. Точные SHA финального PR и main и соответствующие результаты CI следует сверять по [#28](https://github.com/alexander1221/CineCraft/issues/28). Публикация релиза, тег и бинарные файлы требуют отдельного решения владельца.
+
+## v0.3 Virtual Camera · проектирование
+
+v0.2 принята и интегрирована в [b09993e](https://github.com/alexander1221/CineCraft/commit/b09993e5ca45bda4fc4098bb8efb3aa6cc4cf2f6). [Итоги и CI](https://github.com/alexander1221/CineCraft/issues/28#issuecomment-8219996320). Milestone закрыт, выпуск отложен владельцем.
+
+[Milestone v0.3](https://github.com/alexander1221/CineCraft/milestone/3) · [этап #45](https://github.com/alexander1221/CineCraft/issues/45) · [проектирование #46](https://github.com/alexander1221/CineCraft/issues/46) · [проект SPEC-003](../specs/003-virtual-camera/spec.md). Следующий шаг — [выбор объёма и архитектурное ревью](../specs/003-virtual-camera/research.md). До завершения T002 реализацию не начинать.
