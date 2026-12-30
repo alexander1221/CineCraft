@@ -118,3 +118,23 @@ assert F(641,359) != F(16,9)
 u, v = project(point, pitch/2, 18)
 assert (u + 320, v + 180) == (2*352, 2*164)
 print("C1-C10 selected arithmetic, B-02-B-04, R1 PASS")
+
+# B-12. Preserve the two rounding points even when the first exponent is too large.
+old_f = 2.0**1014
+assert math.isfinite(640 * old_f) and math.isinf(1280 * old_f)
+control = (640 * old_f) / 36
+extra = math.ldexp((1280 * math.ldexp(old_f, -3)) / 36, 3)
+assert control == float(F(640 * 2**1014, 36))
+assert extra == float(F(1280 * 2**1014, 36)) == 2 * control
+assert control > sys.float_info.max / 8192
+assert 5.5 / control > 0 and 0 < 1 / extra < 1 / control
+# Independent unbounded-exponent reference for the first rounding.
+for f in [2.0**1012, math.nextafter(old_f, 0), old_f, math.nextafter(old_f, math.inf)]:
+    for width in range(656, 4097, 16):
+        if width * (width * 9 // 16) > 8388608:
+            break
+        product = width * F(f)
+        step = 1 << (product.numerator.bit_length() - 53)
+        rounded = round(product / step) * step
+        assert math.ldexp((width * math.ldexp(f, -3)) / 36, 3) == float(F(rounded, 36))
+print("B-12 arithmetic PASS", control.hex(), extra.hex())

@@ -43,3 +43,24 @@ with tempfile.TemporaryDirectory() as root:
         saved = (Path(root) / out).read_bytes()
         assert saved == old
         print("v2 actual", len(saved), "v3 design", len(proposed), "growth", size-len(saved))
+
+# B-12. Exercise the unchanged legacy reader and writer on both document types.
+with tempfile.TemporaryDirectory() as root:
+    extreme = dict(camera, focal_mm=2.0**1014)
+    for version in [1, 2]:
+        scene = (dict(version=1, cube=dict(id="C", center_m=[0,0,-2.5], side_m=1))
+                 if version == 1 else json.loads(sample("C", 2)))
+        scene["camera"] = extreme
+        original = compact(scene)
+        src = Path(root) / "old.cinecraft"
+        src.write_bytes(original)
+        dest = str(version) + ".cinecraft"
+        requests = [dict(op="open", args=dict(file=src.name)), dict(op="inspect", args={}),
+                    dict(op="save", args=dict(file=dest))]
+        run = subprocess.run([cli, "--root", root, "--scene-core"],
+                             input=b"".join(compact(x) + b"\n" for x in requests),
+                             stdout=subprocess.PIPE, check=True)
+        opened, seen, saved = [json.loads(x)["result"] for x in run.stdout.splitlines()]
+        assert seen["scene"] == opened == scene and not seen["can_undo"]
+        assert src.read_bytes() == original and json.loads((Path(root) / dest).read_bytes()) == scene
+        print("B-12 legacy CLI open/inspect/save PASS", version)

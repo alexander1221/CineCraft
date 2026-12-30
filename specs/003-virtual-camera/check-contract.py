@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 from math import gcd, hypot, sqrt, cos, sin, radians
 from jsonschema import Draft202012Validator as Validator
+from mcp.types import CallToolRequest, CallToolRequestParams
 
 if not __debug__:
     raise SystemExit("Run without -O")
@@ -104,3 +105,30 @@ for x,y in [(640,360),(1280,720),(513,513),(360,640),(641,359),(1195,500)]:
 assert abs(2*sin(radians(-30))+1)<1e-14 and abs(2*cos(radians(-30))-sqrt(3))<1e-14
 assert hypot(2**-21,0)<2**-20<hypot(2**-19,0)
 print("R1 and O1 sample arithmetic PASS")
+
+# B-10a. Observe source tokens separately from numerical schema validation.
+
+for name, field in [('inspect', 'size_px'), ('render', 'size_px'), ('set_optics', 'frame_ratio')]:
+    for token in ['640', '640.0', '6.4e2']:
+        raw = '{"' + field + '":[' + token + ',360]}'
+        args = json.loads(raw)
+        if name == 'render':
+            args['file'] = 'example.png'
+        Validator(schemas[name]).validate(args)
+        lexical = json.loads(raw, parse_float=str)[field][0]
+        assert isinstance(lexical, int) == (token == '640')
+        request = CallToolRequest(params=CallToolRequestParams(name=name, arguments=args))
+        wire = request.model_dump_json(exclude_none=True)
+        sent = json.loads(wire, parse_float=str)['params']['arguments'][field][0]
+        assert sent == (640 if token == '640' else '640.0')
+
+# B-10b. Distinguish invalid components from a degenerate direction.
+look = Validator(schemas['look_at'])
+bad = dict(target_m=[0,0,0], up=[2,0,0])
+assert [list(e.path) for e in look.iter_errors(bad)] == [['up',0]]
+assert hypot(*bad['target_m']) == 0
+look.validate(dict(target_m=[0,0,0], up=[0,0,0]))
+for a,b in [(641,359), (4095,2048)]:
+    assert gcd(a,b) == 1 and 640 // max(a,b) == 0
+    assert max(a,b) <= 4096 and a*b <= 8388608
+print("B-10a schema and SDK serialization, B-10b input, preview arithmetic PASS")
