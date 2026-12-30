@@ -1,4 +1,5 @@
 """SPEC-002 SC-004, 007, 008. Сопоставление ответов двух независимых процессов."""
+import os
 import json
 import subprocess
 import tempfile
@@ -17,7 +18,7 @@ def send(proc, request, read=True):
 with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
     root = Path(tmp)
     cli, mcp = [stack.enter_context(subprocess.Popen(
-        [f'target/release/cinecraft-{api}.exe', '--scene-core', '--root', tmp],
+        [f'target/release/cinecraft-{api}' + ('.exe' if os.name == 'nt' else ''), '--scene-core', '--root', tmp],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE)) for api in ('cli', 'mcp')]
     send(mcp, dict(jsonrpc='2.0', id=0, method='initialize', params=dict(
         protocolVersion='2025-03-26', capabilities={}, clientInfo=dict(name='limits', version='1'))))

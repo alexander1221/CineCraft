@@ -21,7 +21,7 @@ add("xor","world","cubes.iter().any(|cube| cube.hit(ray))","cubes.iter().filter(
 add("ray_origin","world","rotate(self.rotation, ray).map(|v| v / self.scale)",
     "std::array::from_fn(|i| rotate(self.rotation, ray)[i] / self.scale - self.center[i])","M4H6")
 add("position","world","for &i in graph.order() {\n            let (node, local) = entries[i];",
-    "for (pos, &i) in graph.order().iter().enumerate() { let (node, local) = (entries[i].0, entries[pos].1);","M5_index")
+    "for (pos, &i) in graph.order().iter().enumerate() { let (node, local) = (entries[i].0, entries[pos].1);","M5_world")
 default="reparent"
 rp="world/reparent"
 add("inverse_product",rp,"product(inverse, pose.q)","product(pose.q, inverse)")
@@ -142,7 +142,11 @@ if __name__=="__main__":
         assert len(matrix)==len(sys.argv)-1
     result="mutations-rerun.jsonl" if sys.argv[1:] else "mutations.jsonl"
     os.environ.update(CARGO_PROFILE_DEV_DEBUG="0",CARGO_PROFILE_TEST_DEBUG="0")
-    with tempfile.TemporaryDirectory(dir=".") as d,open(result,"w",encoding="utf8") as log:
+    # Не перезаписывать первичные журналы предыдущей приёмки.
+    Path("target").mkdir(exist_ok=True)
+    output=Path(tempfile.mkdtemp(prefix="g7-",dir="target"))
+    print("G7 log:",output/result,flush=True)
+    with tempfile.TemporaryDirectory(dir=".") as d,open(output/result,"x",encoding="utf8") as log:
         work=Path(d).resolve()
         os.environ.update(CARGO_TARGET_DIR=str(work/"target"),TMP=str(work),TEMP=str(work),TMPDIR=str(work))
         shutil.copytree(source/"crates",work/"crates")
@@ -153,17 +157,6 @@ if __name__=="__main__":
         func=(probes/"functional.py").read_text(encoding="utf8").split("fail=0")[0]
         probe=func+'''
 import sys, numeric
-def M5_index(groups=False):
- # Родители после обоих детей по UTF-8. Порядок обхода отличается от BTreeMap.
- with session(doc(node(C,'zA',Z),node('zA'),node(D,'zB',Z),node('zB',None,shift))) as f:
-  w=render(f,'U')
-  eq(w[C]['center_px'],[320,180])
-  eq(w[D]['center_px'],[352,164])
-  if groups:
-   eq(w['zA']['transform'],T())
-   eq(w['zB']['transform'],shift)
-def M5_world():
- M5_index(True)
 case,kind=sys.argv[1:]
 with tempfile.TemporaryDirectory(dir=".") as d:
  root=Path(d)/"data";root.mkdir();serial=0

@@ -1,8 +1,10 @@
 """G13. Запуск из корня с соседней сборкой foundation."""
+import os
 import json, tempfile, subprocess, pathlib
 
 def execute(gen, api, root, calls):
-    exe = ('target/release/' if gen else '../foundation/target/debug/')+'cinecraft-'+api+'.exe'
+    folder = 'target/release' if gen else os.environ.get('FOUNDATION_BIN', '../foundation/target/debug')
+    exe = pathlib.Path(folder) / ('cinecraft-'+api+('.exe' if os.name == 'nt' else ''))
     m = api == 'mcp'
     def request(i, op, args):
         return dict(jsonrpc='2.0', id=i, method=op, params=args)

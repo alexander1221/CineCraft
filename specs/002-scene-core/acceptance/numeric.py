@@ -1,4 +1,5 @@
 """SPEC-002. Независимые численные пробы по oracle.md, только stdlib."""
+import os
 import json, math, subprocess, tempfile, traceback, sys
 from pathlib import Path
 from decimal import Decimal as D, getcontext
@@ -20,7 +21,7 @@ def session(api, nodes):
         scene = dict(version=2, nodes=nodes, camera=dict(id="camera-1",
             position_m=[0,0,0], sensor_mm=[36,20.25], focal_mm=18))
         (root/"in.cinecraft").write_text(json.dumps(scene))
-        exe = f"target/release/cinecraft-{api}.exe"
+        exe = f"target/release/cinecraft-{api}" + (".exe" if os.name == "nt" else "")
         with subprocess.Popen([exe,"--root",str(root),"--scene-core"],
                 stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,encoding="utf8") as p:
             count = failures = 0

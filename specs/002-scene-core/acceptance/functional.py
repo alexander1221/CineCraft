@@ -1,3 +1,4 @@
+import os
 import json,struct,zlib,tempfile,subprocess,math,traceback
 from pathlib import Path
 from copy import deepcopy
@@ -66,7 +67,7 @@ count=0
 def session(src=one,other=False):
  global count
  adapter=('mcp' if kind=='cli' else 'cli') if other else kind
- proc=subprocess.Popen([f'target/release/cinecraft-{adapter}.exe','--root',str(root),'--scene-core'],stdin=-1,stdout=-1)
+ proc=subprocess.Popen([f'target/release/cinecraft-{adapter}' + ('.exe' if os.name == 'nt' else ''),'--root',str(root),'--scene-core'],stdin=-1,stdout=-1)
  m=adapter=='mcp';bad=False
  def send(x,read=True):
   proc.stdin.write((json.dumps(x,ensure_ascii=False)+'\n').encode());proc.stdin.flush()
@@ -205,6 +206,17 @@ def M5():
    w=render(f,'U');eq(w[C]['center_px'],[320,180]);eq(w[D]['center_px'],[352,164])
    loc(f,'B',T());v=render(f,'P');eq(v[C],w[C]);eq(v['A'],w['A']);eq(v[D]['center_px'],[320,180])
    f('undo');eq(render(f,'U'),w);rm(f,D);render(f,'P');f('undo');eq(render(f,'U'),w)
+def M5_index(groups=False):
+ # Родители после обоих детей по UTF-8. Порядок обхода отличается от BTreeMap.
+ with session(doc(node(C,'zA',Z),node('zA'),node(D,'zB',Z),node('zB',None,shift))) as f:
+  w=render(f,'U')
+  eq(w[C]['center_px'],[320,180])
+  eq(w[D]['center_px'],[352,164])
+  if groups:
+   eq(w['zA']['transform'],T())
+   eq(w['zB']['transform'],shift)
+def M5_world():
+ M5_index(True)
 def H1():
  with session() as f:
   group(f);focal(f,24);f('undo');f('undo');f('redo');focal(f,0)
@@ -257,7 +269,7 @@ def limits():
   f('add_cube','validation/scene',id=D,parent_id=None,transform=Z);rm(f,'extra0');f('add_cube',id=D,parent_id=None,transform=Z)
 fail=0
 for kind in ['cli','mcp']:
- for case in [M12,M3,M4H6,M5,H1,H2,H3,H4,H5,limits]:
+ for case in [M12,M3,M4H6,M5,M5_world,H1,H2,H3,H4,H5,limits]:
   with tempfile.TemporaryDirectory() as d:
    root=Path(d)/'data';root.mkdir();serial=0
    try:case();print(kind,case.__name__,'PASS',count,flush=True)
