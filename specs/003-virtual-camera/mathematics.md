@@ -1,6 +1,6 @@
 # Проекция и аналитические примеры
 
-Проект · [ADR-0001](../../docs/adr/0001-coordinates.md) · [Независимые проверки](verification.md).
+Проект · [Активная область](../../docs/adr/0010-camera-sensor.md) · [Проекция и луч](../../docs/adr/0011-camera-projection.md) · [Поза](../../docs/adr/0012-camera-pose.md) · [ADR-0001](../../docs/adr/0001-coordinates.md) · [Независимые проверки](verification.md).
 
 ## Модель
 

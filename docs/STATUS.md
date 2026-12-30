@@ -1,6 +1,6 @@
 # Откуда продолжить
 
-Указатель на 30 декабря 2026 года. Сверяй состояние [milestone v0.2 Scene Core](https://github.com/alexander1221/CineCraft/milestone/2), [сводной задачи #28](https://github.com/alexander1221/CineCraft/issues/28) и открытых PR с GitHub.
+Указатель на 30 декабря 2026 года. Сверяй состояние [milestone v0.3 Virtual Camera](https://github.com/alexander1221/CineCraft/milestone/3), [сводной задачи #45](https://github.com/alexander1221/CineCraft/issues/45) и открытых PR с GitHub.
 
 ## Приёмка v0.1 Foundation
 
@@ -23,4 +23,4 @@
 
 v0.2 принята и интегрирована в [b09993e](https://github.com/alexander1221/CineCraft/commit/b09993e5ca45bda4fc4098bb8efb3aa6cc4cf2f6). [Итоги и CI](https://github.com/alexander1221/CineCraft/issues/28#issuecomment-8219996320). Milestone закрыт, выпуск отложен владельцем.
 
-[Milestone v0.3](https://github.com/alexander1221/CineCraft/milestone/3) · [этап #45](https://github.com/alexander1221/CineCraft/issues/45) · [проектирование #46](https://github.com/alexander1221/CineCraft/issues/46) · [проект SPEC-003](../specs/003-virtual-camera/spec.md). Следующий шаг — [выбор объёма и архитектурное ревью](../specs/003-virtual-camera/research.md). До завершения T002 реализацию не начинать.
+[Milestone v0.3](https://github.com/alexander1221/CineCraft/milestone/3) · [этап #45](https://github.com/alexander1221/CineCraft/issues/45) · [проектирование #46](https://github.com/alexander1221/CineCraft/issues/46) · [проект SPEC-003](../specs/003-virtual-camera/spec.md). Следующий шаг — [независимое ревью пяти предложений ADR-0010–0014](../specs/003-virtual-camera/review.md) в [PR #47](https://github.com/alexander1221/CineCraft/pull/47). До завершения T002 реализацию не начинать.

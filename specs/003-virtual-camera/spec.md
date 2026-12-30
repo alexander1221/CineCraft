@@ -1,6 +1,6 @@
 # SPEC-003 · Virtual Camera
 
-**Проект от 30 декабря 2026 года, требуется согласование.** [Этап #45](https://github.com/alexander1221/CineCraft/issues/45) · [Проектирование #46](https://github.com/alexander1221/CineCraft/issues/46) · [План](plan.md) · [Выбор объёма](research.md).
+**Проект от 30 декабря 2026 года, требуется согласование.** [Этап #45](https://github.com/alexander1221/CineCraft/issues/45) · [Проектирование #46](https://github.com/alexander1221/CineCraft/issues/46) · [План](plan.md) · [Выбор объёма](research.md) · [ADR-0010–0014 и независимое ревью](review.md).
 
 [Дорожная карта](../../ROADMAP.md#последующие-версии) требует проверить проекцию для разных сенсоров и фокусных расстояний. Предлагаем также менять ракурс одной камеры. Это расширение требует решения владельца. Основа — [Scene Core](../002-scene-core/spec.md) на b09993e5ca45bda4fc4098bb8efb3aa6cc4cf2f6.
 

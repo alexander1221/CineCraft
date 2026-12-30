@@ -1,6 +1,6 @@
 # План SPEC-003 · проект
 
-[Сценарии](spec.md) · [Альтернативы](research.md) · [Расчёт](mathematics.md) · [Задачи](tasks.md) · [Проверки](verification.md).
+[Сценарии](spec.md) · [Альтернативы](research.md) · [Пакет ADR и задание на ревью](review.md) · [Расчёт](mathematics.md) · [Задачи](tasks.md) · [Проверки](verification.md).
 
 ## Порядок решений
 
