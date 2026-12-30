@@ -191,3 +191,8 @@ python3 specs/002-scene-core/check-v1.py "$base/target/debug" --candidate target
 - PASS G7. Команда тестов процессов в изолированной копии выявила 5/5 подмен по одной за запуск — постоянный false для can_redo, keep_local вместо keep_world, неверная длина в схеме, проекция у групп вместо кубов и Redo вместо Undo.
 - PASS G4, G8. Cargo.lock и зависимости приложения не изменены. Успешны cargo fmt --all -- --check, cargo check --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings, cargo build --workspace --locked, cargo test --workspace --locked --offline (57/57). PowerShell 7.7.1, pwsh -NoProfile -File ./tools/quickstart.ps1 прошёл US1, README, validation, restart.
 - NOT_RUN для полной матрицы приёмки T009, сквозного M7, G11 и milestone на трёх ОС. G12 неприменима без GPU.
+
+
+## T009
+
+30 декабря 2026 года · [Issue #43](https://github.com/alexander1221/CineCraft/issues/43) · [протокол G1–G14 и команды](acceptance/report.md) · [ожидания](acceptance/oracle.md). Проверяемая редакция 8d7148f. Таблицы выше относятся к прежним этапам. Приёмка остаётся открытой до завершения обязательных проверок.
