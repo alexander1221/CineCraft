@@ -44,9 +44,14 @@ def offline():
 
 
 @asynccontextmanager
-async def session(kind, root, expected_exit):
+async def session(kind, root, expected_exit, *, scene_core=False):
     cmd = str(BIN / f"cinecraft-{kind}")
     args = ["--root", str(root)]
+    expected = TOOLS
+    if scene_core:
+        args.append("--scene-core")
+        expected = TOOLS | {"add_group", "add_cube", "remove_node", "set_local",
+                            "reparent", "undo", "redo"}
     if kind == "cli":
         with subprocess.Popen([cmd, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                               encoding="utf-8") as process:
@@ -63,7 +68,7 @@ async def session(kind, root, expected_exit):
     async with stdio_client(params) as streams, ClientSession(*streams) as client:
         assert (await client.initialize()).protocolVersion == "2025-03-26"
         tools = (await client.list_tools()).tools
-        assert len(tools) == 6 and {t.name for t in tools} == TOOLS
+        assert len(tools) == len(expected) and {t.name for t in tools} == expected
 
         async def invoke(op, **args):
             reply = await client.call_tool(op, args)

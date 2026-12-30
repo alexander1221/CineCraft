@@ -2,34 +2,6 @@ use cinecraft_app::Session;
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
 
-const TOOLS: [(&str, &str); 6] = [
-    ("create", "Create the reference scene"),
-    (
-        "inspect",
-        "Inspect the scene, field of view and projected cube center",
-    ),
-    ("set_focal", "Set camera focal length in millimeters"),
-    ("render", "Render to a new .png file"),
-    ("save", "Save to a new .cinecraft file"),
-    ("open", "Open a .cinecraft file"),
-];
-
-fn tool((name, description): (&str, &str)) -> Value {
-    let mut schema = json!({"type":"object","properties":{},"additionalProperties":false});
-    match name {
-        "create" | "inspect" => {}
-        "set_focal" => {
-            schema["properties"]["focal_mm"] = json!({"type":"number","exclusiveMinimum":0});
-            schema["required"] = json!(["focal_mm"]);
-        }
-        _ => {
-            schema["properties"]["file"] = json!({"type":"string"});
-            schema["required"] = json!(["file"]);
-        }
-    }
-    json!({"name":name,"description":description,"inputSchema":schema})
-}
-
 enum Phase {
     New,
     Negotiated,
@@ -37,6 +9,7 @@ enum Phase {
 }
 
 struct Server {
+    profile: cinecraft_adapters::Profile,
     phase: Phase,
     session: Session,
 }
@@ -83,10 +56,14 @@ impl Server {
             _ if !matches!(self.phase, Phase::Ready) => {
                 return Some(error(id, -32002, "Server not initialized"));
             }
-            "tools/list" => json!({"tools":TOOLS.map(tool)}),
+            "tools/list" => json!({"tools":self.profile.schemas()}),
             "tools/call" => {
                 let name = &params["name"];
-                if !TOOLS.iter().any(|(op, _)| name == *op) {
+                if name
+                    .as_str()
+                    .and_then(|op| self.profile.fields(op))
+                    .is_none()
+                {
                     return Some(error(id, -32602, "Unknown tool"));
                 }
                 let args = params
@@ -96,8 +73,11 @@ impl Server {
                 if !args.is_object() {
                     return Some(error(id, -32602, "Invalid tool arguments"));
                 }
-                let reply =
-                    cinecraft_adapters::execute(&mut self.session, json!({"op":name,"args":args}));
+                let reply = cinecraft_adapters::execute(
+                    self.profile,
+                    &mut self.session,
+                    json!({"op":name,"args":args}),
+                );
                 let failed = reply.get("error").is_some();
                 let body = if failed {
                     &reply["error"]
@@ -124,9 +104,11 @@ impl Server {
 }
 
 fn main() -> io::Result<()> {
+    let (root, profile) = cinecraft_adapters::startup();
     let mut server = Server {
+        profile,
         phase: Phase::New,
-        session: Session::new(cinecraft_adapters::root()),
+        session: Session::new(root),
     };
     let mut stdout = io::stdout().lock();
     for line in io::stdin().lock().lines() {

@@ -3,8 +3,12 @@
 use super::{AppError, Res, Scene, invalid};
 use cinecraft_core::{
     Camera,
-    graph::{GraphError, Kind, Node, validate_new_id},
-    world::{ReparentMode, Transform, World, WorldError, reparent},
+    graph::{GraphError, Node, validate_new_id},
+    world::{World, WorldError, reparent},
+};
+pub use cinecraft_core::{
+    graph::Kind,
+    world::{ReparentMode, Transform},
 };
 use std::collections::{BTreeMap, HashSet, VecDeque};
 
@@ -44,6 +48,10 @@ pub enum Snapshot {
 }
 
 impl Snapshot {
+    pub fn horizontal_fov_deg(&self) -> Res<f64> {
+        Ok(cinecraft_core::fov_deg(self.camera().focal_mm)?)
+    }
+
     pub fn camera(&self) -> &Camera {
         match self {
             Self::V1(s) => s.camera(),
@@ -169,16 +177,29 @@ impl Document {
         self.cursor + 1 < self.states.len()
     }
 
-    fn check_new(&self, id: &str, parent: Option<&str>, scene: &Spatial) -> Res<()> {
+    /// Предварительные проверки для порядка диагностик SPEC-002.
+    /// При фиксации правки те же инварианты проверяются повторно.
+    pub fn check_new_id(&self, id: &str) -> Res<()> {
         if self.reserved.len() >= MAX_IDS {
             return Err(AppError::State);
         }
         if self.reserved.contains(id) {
             return Err(AppError::ConflictId);
         }
-        validate_new_id(id).map_err(|_| invalid("id"))?;
+        validate_new_id(id).map_err(|_| invalid("id"))
+    }
+
+    pub fn check_target(&self, id: &str) -> Res<()> {
+        let exists = match self.current() {
+            Snapshot::V1(s) => s.cube().id == id,
+            Snapshot::V2(s) => s.nodes.contains_key(id),
+        };
+        exists.then_some(()).ok_or_else(|| invalid("id"))
+    }
+
+    pub fn check_parent(&self, parent: Option<&str>) -> Res<()> {
         if let Some(p) = parent
-            && !scene.nodes.get(p).is_some_and(|r| r.kind == Kind::Group)
+            && !matches!(self.current(),Snapshot::V2(s) if s.nodes.get(p).is_some_and(|r|r.kind==Kind::Group))
         {
             return Err(invalid("parent_id"));
         }
@@ -210,7 +231,8 @@ impl Document {
             }
             Edit::AddGroup(id, parent) | Edit::AddCube(id, parent, _) => {
                 let mut next = self.current().spatial()?;
-                self.check_new(id, parent, &next)?;
+                self.check_new_id(id)?;
+                self.check_parent(parent)?;
                 let (kind, local) = if let Edit::AddCube(_, _, local) = edit {
                     (Kind::Cube, local)
                 } else {

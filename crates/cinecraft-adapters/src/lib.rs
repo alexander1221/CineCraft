@@ -1,20 +1,10 @@
-use std::path::PathBuf;
-pub fn root() -> PathBuf {
-    let args: Vec<_> = std::env::args_os().skip(1).collect();
-    if args.len() == 2 && args[0] == "--root" {
-        let dir = PathBuf::from(&args[1]);
-        if dir.is_dir() {
-            return dir;
-        }
-    }
-    eprintln!("Expected --root <existing directory>");
-    std::process::exit(2)
-}
-
+mod profile;
+mod scene_core;
 use cinecraft_app::{AppError, Command, CommandResult, ProjectFileV1, Publication, Query, Session};
+pub use profile::{Profile, startup};
 use serde_json::{Value, json};
 
-fn diagnostic(error: AppError) -> Value {
+fn diagnostic(profile: Profile, error: AppError) -> Value {
     let (code, field, message) = match error {
         AppError::Validation(field) => (
             "validation",
@@ -32,7 +22,11 @@ fn diagnostic(error: AppError) -> Value {
         AppError::UnsupportedVersion => (
             "unsupported_version",
             "version",
-            "Expected project version 1",
+            if profile == Profile::SceneCore {
+                "Expected project version 1 or 2"
+            } else {
+                "Expected project version 1"
+            },
         ),
     };
     json!({"code":code,"field":field,"message":message})
@@ -58,17 +52,23 @@ fn response(result: CommandResult<'_>) -> Value {
     value
 }
 
-fn dispatch(session: &mut Session, request: Value) -> Result<Value, AppError> {
+fn dispatch(profile: Profile, session: &mut Session, request: Value) -> Result<Value, AppError> {
     use AppError::Validation;
     let op = request["op"].as_str().ok_or(Validation("op"))?;
     let args = request["args"].as_object().ok_or(Validation("args"))?;
-    let count = match op {
-        "create" | "inspect" => 0,
-        "set_focal" | "open" | "render" | "save" => 1,
-        _ => return Err(Validation("op")),
-    };
-    if args.len() != count || request.as_object().is_none_or(|m| m.len() != 2) {
+    let fields = profile.fields(op).ok_or(Validation("op"))?;
+    if args.len() != fields.len() || request.as_object().is_none_or(|m| m.len() != 2) {
         return Err(Validation("args"));
+    }
+    if profile == Profile::SceneCore {
+        if fields.iter().any(|key| !args.contains_key(*key)) {
+            return Err(Validation("args"));
+        }
+        match op {
+            "inspect" => return scene_core::inspect(session),
+            "create" | "save" | "render" => {}
+            _ => return scene_core::execute(session, op, &request["args"]),
+        }
     }
     // Keep v1 error precedence for malformed values. Session still enforces
     // its own state transitions for every typed command.
@@ -107,10 +107,10 @@ fn dispatch(session: &mut Session, request: Value) -> Result<Value, AppError> {
 }
 
 /// Shared JSON command envelope for CLI and MCP tool calls.
-pub fn execute(session: &mut Session, request: Value) -> Value {
-    match dispatch(session, request) {
+pub fn execute(profile: Profile, session: &mut Session, request: Value) -> Value {
+    match dispatch(profile, session, request) {
         Ok(value) => json!({"result":value}),
-        Err(error) => json!({"error":diagnostic(error)}),
+        Err(error) => json!({"error":diagnostic(profile,error)}),
     }
 }
 

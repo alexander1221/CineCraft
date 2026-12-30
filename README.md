@@ -1,6 +1,6 @@
 # CineCraft
 
-[Start here](AGENTS.md) ? [Current work](docs/STATUS.md) ? [Milestone](https://github.com/alexander1221/CineCraft/milestone/1)
+[Start here](AGENTS.md) ? [Current work](docs/STATUS.md) ? [Milestone](https://github.com/alexander1221/CineCraft/milestone/2)
 
 A local-first cinematic previsualization and shot planning toolkit for filmmakers, built from scratch in Rust.
 
@@ -30,9 +30,15 @@ Start `target/debug/cinecraft-cli --root <existing-directory>` with one JSON obj
 {"op":"save","args":{"file":"take.cinecraft"}}
 ~~~
 
-Restart the process and send `{"op":"open","args":{"file":"take.cinecraft"}}`. The output is a binary mask of a cube viewed along its axis. The first frame is intentionally a white square on black. This prototype only supports the reference scene and focal-length changes.
+Restart the process and send `{"op":"open","args":{"file":"take.cinecraft"}}`. The output is a binary mask of a cube viewed along its axis. The first frame is intentionally a white square on black. The default profile supports the reference scene and focal-length changes.
 
 The MCP stdio entry point is `target/debug/cinecraft-mcp --root <existing-directory>` (protocol 2025-03-26). See [commands](specs/001-scene-roundtrip/contracts/commands.md) and [verification](specs/001-scene-roundtrip/verification.md).
+
+### Scene Core preview (SPEC-002)
+
+Append `--scene-core` to either startup command to enable 13 operations, including groups, multiple cubes, local transforms, reparenting, undo and redo. Use `inspect` to read history availability. The first spatial change switches the project to v2. Use the same flag to reopen v2 copies. History lasts for one document session.
+
+See the [CLI and MCP walkthrough](specs/002-scene-core/quickstart.md) and [operation contracts](specs/002-scene-core/contracts/commands.md).
 
 ### PowerShell 7 quickstart
 

@@ -26,7 +26,9 @@ T005 · [#35](https://github.com/alexander1221/CineCraft/issues/35) · [PR #36](
 
 T006 · [#37](https://github.com/alexander1221/CineCraft/issues/37) · [PR #38](https://github.com/alexander1221/CineCraft/pull/38). Обе строки T006 [проверены в app](verification.md#t006). PR #38 слит в f8c347c.
 
-T007 · [#39](https://github.com/alexander1221/CineCraft/issues/39) · [PR #40](https://github.com/alexander1221/CineCraft/pull/40). [Проверены](verification.md#t007) оба формата в app и совместимость обычных CLI и MCP. После слияния перейти к T008, повторить G13 без ограничения профиля.
+T007 · [#39](https://github.com/alexander1221/CineCraft/issues/39) · [PR #40](https://github.com/alexander1221/CineCraft/pull/40). [Проверены](verification.md#t007) оба формата в app и совместимость обычных CLI и MCP. PR #40 слит в d7be996.
+
+T008 · [#41](https://github.com/alexander1221/CineCraft/issues/41) · [PR #42](https://github.com/alexander1221/CineCraft/pull/42). [Проверены](verification.md#t008) схемы 6/13, история H4, обмен v2, M4, M5 и G13 в обоих профилях. После слияния перейти к T009.
 
 ## Расширение ADR-0006 · [US5](spec.md)
 
