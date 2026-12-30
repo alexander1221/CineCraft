@@ -263,5 +263,3 @@ for kind in ['cli','mcp']:
    try:case();print(kind,case.__name__,'PASS',count,flush=True)
    except Exception:traceback.print_exc();fail+=1
 raise SystemExit(bool(fail))
-
-
