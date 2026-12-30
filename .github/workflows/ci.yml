@@ -37,6 +37,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Проверить механизм допуска G1 на синтетических данных
+        run: python -B tools/test_g1.py -v
       - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
       - run: rustc +stable -Vv
       - run: cargo +stable fmt --all -- --check
