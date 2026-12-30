@@ -1,6 +1,8 @@
 # ADR-0011. Проекция и численная устойчивость CPU Reference
 
-**Proposed · 30 декабря 2026 года · T002 · решения №3, 4, 6 · [SPEC-003](../../specs/003-virtual-camera/spec.md) FR-001–004, 007, 009.**
+**Accepted · 30 декабря 2026 года · T002 · решения №3, 4, 6 · [SPEC-003](../../specs/003-virtual-camera/spec.md) FR-001–004, 007, 009.**
+
+Владелец утвердил редакцию [9d541d0bcb52f5446ba9184e0349d665a0182098](https://github.com/alexander1221/CineCraft/commit/9d541d0bcb52f5446ba9184e0349d665a0182098). [Решения №1–6 и уточнения D7.1–D7.12](../../specs/003-virtual-camera/review.md) согласованы 30 декабря 2026 года.
 
 ## Выбор
 

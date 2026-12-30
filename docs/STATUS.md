@@ -19,10 +19,12 @@
 3. [T009 #43](https://github.com/alexander1221/CineCraft/issues/43) · [PR #44](https://github.com/alexander1221/CineCraft/pull/44) · [итоговый отчёт](../specs/002-scene-core/acceptance/report.md). Техническое и архитектурное принятие PASS для SPEC-002. G1 принят после повтора, G7 дополнен проверкой мировых поз групп. Бюджеты G11 подтверждены на одной конфигурации Windows. G12 N/A.
 4. [Milestone второй сессии](https://github.com/alexander1221/CineCraft/actions/runs/52648607233) относится к 0f04c8e. Точные SHA финального PR и main и соответствующие результаты CI следует сверять по [#28](https://github.com/alexander1221/CineCraft/issues/28). Публикация релиза, тег и бинарные файлы требуют отдельного решения владельца.
 
-## v0.3 Virtual Camera · проектирование
+## v0.3 Virtual Camera · T002 завершена
 
 v0.2 принята и интегрирована в [b09993e](https://github.com/alexander1221/CineCraft/commit/b09993e5ca45bda4fc4098bb8efb3aa6cc4cf2f6). [Итоги и CI](https://github.com/alexander1221/CineCraft/issues/28#issuecomment-8219996320). Milestone закрыт, выпуск отложен владельцем.
 
-[Milestone v0.3](https://github.com/alexander1221/CineCraft/milestone/3) · [этап #45](https://github.com/alexander1221/CineCraft/issues/45) · [проектирование #46](https://github.com/alexander1221/CineCraft/issues/46) · [проект SPEC-003](../specs/003-virtual-camera/spec.md).
+[Milestone v0.3](https://github.com/alexander1221/CineCraft/milestone/3) · [этап #45](https://github.com/alexander1221/CineCraft/issues/45) · [проектирование #46](https://github.com/alexander1221/CineCraft/issues/46) · [SPEC-003](../specs/003-virtual-camera/spec.md).
 
-Владелец согласовал [решения №1–6](../specs/003-virtual-camera/research.md). В [Draft PR #47](https://github.com/alexander1221/CineCraft/pull/47) подготовлены 23 операции, несколько камер, контракты трёх версий и ответы на [B-01–B-12](../specs/003-virtual-camera/review.md), включая B-10a и B-10b после повторного ревью 272367f. ADR-0010–0014 остаются Proposed. T002 открыта до явного утверждения владельцем нового SHA. Не начинать T003. Входы G1 передавать только по [белому списку](../specs/003-virtual-camera/verification.md), без материалов обсуждения.
+30 декабря 2026 года владелец утвердил [9d541d0bcb52f5446ba9184e0349d665a0182098](https://github.com/alexander1221/CineCraft/commit/9d541d0bcb52f5446ba9184e0349d665a0182098). [Итог ревью](../specs/003-virtual-camera/review.md) — APPROVED. ADR-0010–0014 приняты. [PR #47](https://github.com/alexander1221/CineCraft/pull/47) фиксирует документацию. Связи с задачами и результаты интеграции см. в [#45](https://github.com/alexander1221/CineCraft/issues/45).
+
+Следующий шаг — [изолированная передача G1](../specs/003-virtual-camera/verification.md#передача-g1). До получения самостоятельной фиксации ожиданий не запускать зависимые тесты и не начинать [T003](../specs/003-virtual-camera/tasks.md#до-t003). Реализация, G11 и приёмка v0.3 — NOT_RUN. Этап и milestone открыты.

@@ -1,6 +1,6 @@
 # SPEC-003 · Virtual Camera
 
-**30 декабря 2026 года · редакция T002 для окончательного ревью.** [Этап #45](https://github.com/alexander1221/CineCraft/issues/45) · [проектирование #46](https://github.com/alexander1221/CineCraft/issues/46) · [Draft PR #47](https://github.com/alexander1221/CineCraft/pull/47). Объём и исходные требования №1–6 согласованы владельцем. Предложенные контракты и ADR-0010–0014 ждут утверждения конкретного SHA. Все SC продукта **NOT_RUN**. Реализация не начата.
+**Approved · 30 декабря 2026 года · T002 завершена.** [Этап #45](https://github.com/alexander1221/CineCraft/issues/45) · [проектирование #46](https://github.com/alexander1221/CineCraft/issues/46) · [PR #47](https://github.com/alexander1221/CineCraft/pull/47). Владелец утвердил [9d541d0bcb52f5446ba9184e0349d665a0182098](https://github.com/alexander1221/CineCraft/commit/9d541d0bcb52f5446ba9184e0349d665a0182098), решения №1–6 и D7.1–D7.12. [Заключительное ревью](review.md) — APPROVED. ADR-0010–0014 — Accepted. Все SC продукта **NOT_RUN**. Реализация не начата.
 
 ## Результат
 
