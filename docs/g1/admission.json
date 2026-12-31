@@ -1,0 +1,35 @@
+{
+  "attempt": null,
+  "normative_sha": null,
+  "methodology_sha": null,
+  "input_revision": null,
+  "scope": [],
+  "isolation_required": null,
+  "exceptions_approved": [],
+  "probes": [],
+  "hashes": {
+    "manifest.json": null,
+    "inputs.zip": null,
+    "matrix.csv": null,
+    "isolation.json": null,
+    "A.zip": null,
+    "B.zip": null,
+    "receipt-A.json": null,
+    "receipt-B.json": null,
+    "comparison.json": null
+  },
+  "stages": {
+    "G1.1": "NOT_RUN",
+    "G1.2": "NOT_RUN",
+    "G1.3": "NOT_RUN",
+    "G1.4": "NOT_RUN",
+    "G1.5": "NOT_RUN",
+    "G1.6": "NOT_RUN"
+  },
+  "open_discrepancies": [],
+  "disclosed_utc": null,
+  "approved_by": null,
+  "approved_utc": null,
+  "signature": null,
+  "supersedes": null
+}

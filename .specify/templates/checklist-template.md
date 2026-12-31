@@ -43,3 +43,5 @@
 - Add comments or findings inline
 - Link to relevant resources or documentation
 - Items are numbered sequentially for easy reference
+
+Отрази раздельно качество требований и фактический статус G1.1–G1.6 по [правилам G1](../../docs/g1/README.md).
