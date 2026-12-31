@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -88,7 +89,13 @@ def check(current, root):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    if sys.argv[1:2] == ["--linked"]:
+        from check_g1_linked import main
+        sys.exit(main(sys.argv[2:]))
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="For SPEC-003 SA1 + SA2 use check_g1.py --linked --help.",
+    )
     parser.add_argument("current", type=Path)
     parser.add_argument("root", type=Path)
     args = parser.parse_args()

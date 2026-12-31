@@ -1,5 +1,9 @@
 """Public synthetic tests. No private G1 data and no real admission."""
 import copy
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -7,6 +11,23 @@ import check_g1_linked as gate
 
 
 class Linked(unittest.TestCase):
+    def test_main_entry(self):
+        tool = Path(__file__).with_name("check_g1.py")
+        for flag in ("--evidence-only", "--current"):
+            cmd = [sys.executable, "-B", str(tool), "--linked", "missing-input", flag]
+            if flag == "--current":
+                cmd.append("missing-registry")
+            result = subprocess.run(cmd, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("BLOCKED", result.stderr)
+
+    def test_external_registry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)/"evidence"
+            root.mkdir()
+            with self.assertRaisesRegex(ValueError, "external registry"):
+                gate.check_admission(root, root/"current.json")
+
     def test_matrix(self):
         rows = [{"ID": name, "FR/SC": " ".join(gate.FR), "Задачи": " ".join(gate.TASKS)}
                 for name in gate.GROUPS]

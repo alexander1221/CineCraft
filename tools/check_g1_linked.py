@@ -164,23 +164,32 @@ def decision(pin, admission, actual_hash, now):
             "approval chronology")
 
 
-if __name__ == "__main__":
+def check_admission(root, current):
+    require(root.resolve() not in current.resolve().parents, "external registry required")
+    record = root/"admission.json"
+    require(not record.is_symlink(), "admission link")
+    decision(read(current), read(record), digest(record),
+             datetime.now(timezone.utc).replace(tzinfo=None))
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--evidence-only", action="store_true")
     mode.add_argument("--current", type=Path, help="independently authenticated owner registry")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         verify(args.root)
         print("Evidence complete: 17 groups, 10246 comparison IDs. SA1 FAIL preserved.")
         if args.evidence_only:
             print("Evidence only. G1.6 NOT CHECKED. No authorization.")
         else:
-            record = args.root/"admission.json"
-            require(not record.is_symlink(), "admission link")
-            decision(read(args.current), read(record), digest(record),
-                     datetime.now(timezone.utc).replace(tzinfo=None))
+            check_admission(args.root, args.current)
             print("Complete decision record. Verify authority and signature externally.")
     except (OSError, KeyError, TypeError, ValueError, IndexError, zipfile.BadZipFile) as error:
         parser.exit(1, f"BLOCKED: {error}\n")
+
+
+if __name__ == "__main__":
+    main()
