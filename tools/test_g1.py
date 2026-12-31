@@ -69,6 +69,12 @@ class Gate(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_check()
 
+    def test_linked_attempts_require_separate_checker(self):
+        for suffix in ("SA1", "SA2"):
+            self.pin["attempt"] = self.r["attempt"] = "SPEC-003-G1-R2-" + suffix
+            with self.assertRaisesRegex(ValueError, "linked delivery"):
+                self.run_check()
+
     def test_revoked(self):
         self.pin["active"] = False
         with self.assertRaises(ValueError):

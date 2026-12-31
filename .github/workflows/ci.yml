@@ -39,6 +39,8 @@ jobs:
           persist-credentials: false
       - name: Проверить механизм допуска G1 на синтетических данных
         run: python -B tools/test_g1.py -v
+      - name: Проверить связь редакций G1 на синтетических данных
+        run: python -B tools/test_g1_linked.py -v
       - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
       - run: rustc +stable -Vv
       - run: cargo +stable fmt --all -- --check

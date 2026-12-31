@@ -44,6 +44,8 @@ def utc(value):
 def check(current, root):
     pin = read(current)
     require(pin["active"] is True, "inactive")
+    require(pin["attempt"] not in ("SPEC-003-G1-R2-SA1", "SPEC-003-G1-R2-SA2"),
+            "linked delivery requires check_g1_linked.py")
     record = root / "admission.json"
     require(digest(record) == pin["admission_sha256"], "admission hash")
     r = read(record)
