@@ -1,6 +1,7 @@
 //! Контрольная сцена SPEC-001 и структура леса SPEC-002.
 
 pub mod graph;
+pub mod optics;
 pub mod world;
 
 mod scene;
