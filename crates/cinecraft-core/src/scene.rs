@@ -120,7 +120,7 @@ impl Scene {
     }
 }
 
-fn check_focal(value: f64, sensor_width: f64) -> Result<(), CoreError> {
+pub(super) fn check_focal(value: f64, sensor_width: f64) -> Result<(), CoreError> {
     let degrees = angle(value, sensor_width)?;
     if !(0. < degrees && degrees < 180. && (WIDTH as f64 * value).is_finite()) {
         return Err(CoreError::InvalidFocal);

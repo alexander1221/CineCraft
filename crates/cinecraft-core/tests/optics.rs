@@ -175,3 +175,69 @@ fn b12() {
         assert!(Optics::legacy(bad).is_err());
     }
 }
+
+#[test]
+fn exact_presets() {
+    for (name, size) in SENSORS {
+        let lens = Optics::open_gate(size, 18.).unwrap();
+        assert_eq!(lens, Optics::new(size, size, 18.).unwrap());
+        assert_eq!(lens.sensor_preset(), name);
+        assert_eq!(lens.sensor_mm(), size);
+        assert_eq!(lens.recording_mm(), size);
+        assert_eq!(
+            Optics::open_gate([size[0].next_up(), size[1]], 18.)
+                .unwrap()
+                .sensor_preset(),
+            "custom"
+        );
+    }
+    for n in LENSES {
+        let f = f64::from(n);
+        assert_eq!(
+            control(f),
+            Optics::open_gate([36., 20.25], f)
+                .unwrap()
+                .evaluate(wide(), None)
+                .unwrap()
+        );
+        assert_eq!(Optics::legacy(f).unwrap().lens_mm(), Some(n));
+        assert_eq!(Optics::legacy(f.next_down()).unwrap().lens_mm(), None);
+    }
+    for (name, pair) in FORMATS {
+        assert_eq!(Ratio::new(pair).unwrap().preset(), Some(name));
+    }
+    assert_eq!(Ratio::new([178, 100]).unwrap().preset(), None);
+}
+
+#[test]
+fn exact_products() {
+    // W*9 > H*16, хотя оба произведения совпадают после округления.
+    let lens = Optics::open_gate([36.00000000000029, 20.250000000000163], 18.).unwrap();
+    assert_eq!(
+        lens.evaluate(wide(), None).unwrap().focal_px(),
+        319.99999999999744
+    );
+    // Два округления B-12 дают на один ulp меньше, чем одно.
+    let f = 2f64.powi(1014).next_down();
+    let lens = Optics::legacy(f).unwrap();
+    let g = lens.evaluate(wide(), Some([656, 369])).unwrap();
+    assert_eq!(g.focal_px().to_bits(), 0x7f9238e38e38e38d);
+    assert_eq!(lens.focal_mm().to_bits(), f.to_bits());
+}
+
+#[test]
+fn single_rounding() {
+    // 320/(2^52+1) после почти полного сокращения.
+    assert_eq!(
+        control(18.).project([-1., 0., -1f64.next_up()]),
+        Ok(Projected([f64::from_bits(0x3d33ffffffffffff), 180.]))
+    );
+    // F=1. Половина ulp при 320 равна 2^-45.
+    let g = control(0.05625);
+    for (n, steps) in [(1., 0), (3., 2), (5., 2)] {
+        assert_eq!(
+            g.project([n * 2f64.powi(-45), 0., -1.]),
+            Ok(Projected([f64::from_bits(320f64.to_bits() + steps), 180.]))
+        );
+    }
+}
